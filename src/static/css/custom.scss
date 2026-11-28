@@ -292,11 +292,11 @@ $ease: cubic-bezier(.16, 1, .3, 1);
 
   p { margin: .35em 0 0; }
   .tile-title { font-weight: bold; }
-  .tile-title::after { content: ""; inset: 0; position: absolute; }
+  .tile-title::after { content: ""; inset: 0; position: absolute; z-index: 1; }
   .tile-desc { flex: 1; }
   .tile-foot { font-size: 14px; opacity: .5; overflow-wrap: anywhere; }
 
-  &:has(.tile-title:hover) {
+  &:hover {
     filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, .6));
     transform: translateY(-.25em);
   }
