@@ -55,7 +55,10 @@
           <x-each items="cards" as="project">
           <div class="col-sm-6 col-md-4">
             <article class="box-container primary-bg tile">
-              <a class="tile-title" href="{{ project.url }}" target="_blank" rel="noreferrer">{{ project.name }}</a>
+              <div class="tile-head">
+                <x-if value="project.logo"><img class="tile-logo" src="{{ project.logo }}" alt="" width="32" height="32" loading="lazy" draggable="false"></x-if>
+                <a class="tile-title" href="{{ project.url }}" target="_blank" rel="noreferrer">{{ project.name }}</a>
+              </div>
               <p class="tile-desc">{{ project.desc }}</p>
               <p class="tile-foot monospace">{{ project.where }}</p>
             </article>

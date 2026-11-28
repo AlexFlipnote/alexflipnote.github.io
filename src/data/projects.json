@@ -2,22 +2,26 @@
   {
     "name": "discord.http",
     "desc": "An HTTP-first Python library for Discord bots, running on HTTP interactions, the gateway, or both, with full cache control.",
-    "url": "https://github.com/AlexFlipnote/discord.http"
+    "url": "https://github.com/AlexFlipnote/discord.http",
+    "logo": "/static/images/projects/discord-http.webp"
   },
   {
     "name": "ffxiv.watch",
     "desc": "A lightning-fast timer dashboard for Final Fantasy XIV.",
-    "url": "https://ffxiv.watch/"
+    "url": "https://ffxiv.watch/",
+    "logo": "/static/images/projects/ffxiv-watch.webp"
   },
   {
     "name": "mothwing",
     "desc": "Write HTML, ship HTML. A small static site builder for pages as light as a moth's wing",
-    "url": "https://github.com/AlexFlipnote/mothwing"
+    "url": "https://github.com/AlexFlipnote/mothwing",
+    "logo": "/static/images/projects/mothwing.webp"
   },
   {
     "name": "Homepage++",
     "desc": "A website that gives you a clean homepage.",
-    "url": "https://alexflipnote.dev/homepage_plusplus/"
+    "url": "https://alexflipnote.dev/homepage_plusplus/",
+    "logo": "/static/images/projects/homepage-plusplus.webp"
   },
   {
     "name": "PostgresLite",

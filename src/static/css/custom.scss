@@ -287,10 +287,11 @@ $ease: cubic-bezier(.16, 1, .3, 1);
   margin: 0;
   transition: filter 200ms ease, transform 200ms ease;
 
-  // As tall as the others in its grid row
   .flex-grid & { height: 100%; }
 
   p { margin: .35em 0 0; }
+  .tile-head { align-items: center; display: flex; gap: .5em; }
+  .tile-logo { border-radius: 25%; flex-shrink: 0; height: 2em; width: 2em; }
   .tile-title { font-weight: bold; }
   .tile-title::after { content: ""; inset: 0; position: absolute; z-index: 1; }
   .tile-desc { flex: 1; }
