@@ -34,6 +34,22 @@
           or send me an <a class="emerald-text" href="mailto:root@alexflipnote.dev">email</a>.
         </p>
 
+        <h2 class="subtitle">📜 My bots</h2>
+        <div class="flex-grid">
+          <x-each items="bots" as="bot">
+          <div class="col-sm-6">
+            <article class="box-container primary-bg bot" style="--bot-colour: {{ bot.colour }}">
+              <img class="bot-avatar" src="{{ bot.avatar }}" alt="{{ bot.name }}'s avatar" width="80" height="80" loading="lazy" draggable="false">
+              <div class="bot-info">
+                <h3 class="bot-name"><a href="{{ bot.url }}" target="_blank" rel="noreferrer">{{ bot.name }}</a></h3>
+                <p class="bot-intro">{{ bot.intro }}</p>
+                <p class="bot-foot monospace">{{ bot.where }}</p>
+              </div>
+            </article>
+          </div>
+          </x-each>
+        </div>
+
         <h2 class="subtitle">📌 Pinned projects <span class="label">{{ projectCount }}</span></h2>
         <div class="flex-grid">
           <x-each items="cards" as="project">

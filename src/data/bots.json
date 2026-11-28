@@ -1,0 +1,16 @@
+[
+  {
+    "name": "xelA",
+    "intro": "The Swiss Army Knife of Discord.",
+    "url": "https://xela.dev",
+    "avatar": "/static/images/bots/xela.webp",
+    "colour": "#14bae4"
+  },
+  {
+    "name": "KawaiiBot",
+    "intro": "A kawaii bot that makes your server more kawaii.",
+    "url": "https://kawaiibot.dev",
+    "avatar": "/static/images/bots/kawaiibot.webp",
+    "colour": "#c29faf"
+  }
+]

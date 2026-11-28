@@ -1,14 +1,20 @@
 import fs from "fs"
 
-const projects = JSON.parse(fs.readFileSync(new URL("../data/projects.json", import.meta.url), "utf8"))
+const read = (file) => JSON.parse(fs.readFileSync(new URL(`../data/${file}`, import.meta.url), "utf8"))
+const projects = read("projects.json")
+const bots = read("bots.json")
 
-export const sources = ["data/projects.json"]
+export const sources = ["data/projects.json", "data/bots.json"]
 
-/** The homepage's projects with where they live. */
+/** Where a URL lives, without the protocol or a trailing slash. */
+const where = (link) => {
+  const url = new URL(link)
+  return `${url.hostname}${url.pathname}`.replace(/\/$/, "")
+}
+
+/** The homepage's bots and projects with where they live. */
 export default () => ({
-  cards: projects.map((project) => {
-    const url = new URL(project.url)
-    return { ...project, where: `${url.hostname}${url.pathname}`.replace(/\/$/, "") }
-  }),
+  bots: bots.map((bot) => ({ ...bot, where: where(bot.url) })),
+  cards: projects.map((project) => ({ ...project, where: where(project.url) })),
   projectCount: projects.length
 })

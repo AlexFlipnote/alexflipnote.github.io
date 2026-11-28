@@ -302,6 +302,46 @@ $ease: cubic-bezier(.16, 1, .3, 1);
   }
 }
 
+.bot {
+  align-items: center;
+  border: 1px solid var(--modesta-secondary);
+  border-radius: $radius;
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--bot-colour) 25%, transparent), transparent);
+
+  height: 100%;
+  transition: filter 200ms ease, transform 200ms ease;
+
+  @include phone { gap: 1rem; }
+
+  &:hover {
+    filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, .6));
+    transform: translateY(-.25em);
+  }
+}
+
+.bot-avatar {
+  border-radius: 50%;
+  flex-shrink: 0;
+  height: 5rem;
+  width: 5rem;
+
+  @include phone { height: 3.5rem; width: 3.5rem; }
+}
+
+.bot-info {
+  min-width: 0;
+
+  p { margin: .1em 0 0; }
+  .bot-name { font-size: 1.5em; line-height: 1.2; margin: 0; }
+  .bot-name a::after { content: ""; inset: 0; position: absolute; z-index: 1; }
+  .bot-intro { opacity: .8; }
+  .bot-foot { font-size: 14px; opacity: .5; overflow-wrap: anywhere; }
+}
+
 // Branding
 .swatch-info {
   padding: 1em 1.5em;

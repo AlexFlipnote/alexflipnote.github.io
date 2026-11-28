@@ -1,10 +1,5 @@
 [
   {
-    "name": "xelA",
-    "desc": "The only bot your Discord would ever need, it's time to ditch Mee6 and Tickets",
-    "url": "https://xela.dev"
-  },
-  {
     "name": "discord.http",
     "desc": "An HTTP-first Python library for Discord bots, running on HTTP interactions, the gateway, or both, with full cache control.",
     "url": "https://github.com/AlexFlipnote/discord.http"
@@ -22,12 +17,7 @@
   {
     "name": "Homepage++",
     "desc": "A website that gives you a clean homepage.",
-    "url": "https://github.com/AlexFlipnote/homepage_plusplus"
-  },
-  {
-    "name": "KawaiiBot",
-    "desc": "A kawaii bot that makes your server more kawaii",
-    "url": "https://kawaiibot.dev/"
+    "url": "https://alexflipnote.dev/homepage_plusplus/"
   },
   {
     "name": "PostgresLite",
