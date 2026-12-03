@@ -212,15 +212,24 @@ function start() {
     const wrap = document.createElementNS(NS, "g")
     wrap.classList.add("piece")
     wrap.dataset.index = index
-    wrap.setAttribute("filter", "url(#shadow)")
+    const points = local.map((p) => p.join(",")).join(" ")
+    // Stacked copies with widening edges fake a blur, a real SVG blur filter stutters on slower phones
+    const shadow = document.createElementNS(NS, "g")
+    shadow.classList.add("shadow")
+    for (let i = 0; i < 3; i++) {
+      const copy = document.createElementNS(NS, "polygon")
+      copy.setAttribute("points", points)
+      shadow.appendChild(copy)
+    }
     const body = document.createElementNS(NS, "g")
     const poly = document.createElementNS(NS, "polygon")
-    poly.setAttribute("points", local.map((p) => p.join(",")).join(" "))
+    poly.classList.add("wood")
+    poly.setAttribute("points", points)
     poly.setAttribute("fill", def.wood === "plank" ? "url(#wood-plank)" : "url(#wood)")
     body.appendChild(poly)
-    wrap.appendChild(body)
+    wrap.append(shadow, body)
     layer.appendChild(wrap)
-    return { local, wrap, body, x: 0, y: 0, angle: 0, flip: 1, squash: 1 }
+    return { local, wrap, shadow, body, x: 0, y: 0, angle: 0, flip: 1, squash: 1, lifted: false }
   })
 
   function world(piece) {
@@ -234,7 +243,16 @@ function start() {
   }
 
   function render(piece) {
-    piece.body.setAttribute("transform", `translate(${piece.x} ${piece.y}) scale(${piece.squash} 1) rotate(${piece.angle}) scale(${piece.flip} 1)`)
+    const shape = `scale(${piece.squash} 1) rotate(${piece.angle}) scale(${piece.flip} 1)`
+    const [dx, dy] = piece.lifted ? [0.08, 0.16] : [0.03, 0.05]
+    piece.body.setAttribute("transform", `translate(${piece.x} ${piece.y}) ${shape}`)
+    piece.shadow.setAttribute("transform", `translate(${piece.x + dx} ${piece.y + dy}) ${shape}`)
+  }
+
+  function lift(piece, lifted) {
+    piece.lifted = lifted
+    piece.wrap.classList.toggle("lifted", lifted)
+    render(piece)
   }
 
   function clamp(piece) {
@@ -539,7 +557,7 @@ function start() {
     }
     svg.setPointerCapture(e.pointerId)
     raise(piece)
-    piece.wrap.setAttribute("filter", "url(#shadow-lift)")
+    lift(piece, true)
     startTimer()
   })
 
@@ -579,7 +597,7 @@ function start() {
     const { piece, moved, downAt } = grab
     const now = performance.now()
     grab = null
-    piece.wrap.setAttribute("filter", "url(#shadow)")
+    lift(piece, false)
 
     const tap = e.type === "pointerup" && !moved && now - downAt < 300
     if (!tap) {
