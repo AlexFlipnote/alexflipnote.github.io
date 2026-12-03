@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <x-html src="partials/playground-head.html"/>
+    <x-seo title="Square Puzzle" description="Six wooden pieces, one square. Rotate, flip and fit all of them together without any gaps."/>
+    <x-css src="/playground/squarepuzzle/style.css"/>
+  </head>
+  <body class="dark-theme github">
+    <header class="bar">
+      <div>
+        <h1 class="bar-title">
+          Square Puzzle
+          <button id="help" class="bar-button help-button" type="button" aria-label="How to play" aria-haspopup="dialog">?</button>
+        </h1>
+        <div id="win" class="win hidden">
+          <strong>Solved!</strong>
+          <span>Square made in <span id="win-time">0:00</span></span>
+          <button id="again" class="bar-button" type="button">Play again</button>
+        </div>
+      </div>
+      <div class="bar-side">
+        <span id="timer" class="timer">0:00</span>
+        <button id="shuffle" class="bar-button" type="button">Shuffle</button>
+      </div>
+    </header>
+
+    <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+      <h2 id="help-title">How to play</h2>
+      <p>Fit all six pieces together into one square.</p>
+      <ul>
+        <li>It has to be a square, not a rectangle</li>
+        <li>Every piece has to be used</li>
+        <li>Pieces can be rotated and flipped however you like</li>
+        <li>There can't be any gaps</li>
+      </ul>
+      <h3>Controls</h3>
+      <dl class="help-mouse">
+        <dt>Move</dt><dd>Drag a piece</dd>
+        <dt>Rotate</dt><dd>Scroll over it, or press R</dd>
+        <dt>Flip</dt><dd>Double-click it, or press F</dd>
+      </dl>
+      <dl class="help-touch">
+        <dt>Move</dt><dd>Drag a piece</dd>
+        <dt>Rotate</dt><dd>Twist it with two fingers</dd>
+        <dt>Flip</dt><dd>Double-tap it</dd>
+      </dl>
+      <form method="dialog">
+        <button class="bar-button" type="submit" autofocus>Got it</button>
+      </form>
+    </dialog>
+
+    <svg id="board" class="board" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f7eed8"/>
+          <stop offset="1" stop-color="#e9dcbb"/>
+        </linearGradient>
+        <linearGradient id="wood-plank" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f1dcc6"/>
+          <stop offset="1" stop-color="#dfc1a6"/>
+        </linearGradient>
+        <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".6"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="shadow"x="-20%" y="-20%" width="140%" height="140%" primitiveUnits="userSpaceOnUse">
+          <feDropShadow dx="0.03" dy="0.05" stdDeviation="0.04" flood-color="#000" flood-opacity="0.55"/>
+        </filter>
+        <filter id="shadow-lift" x="-30%" y="-30%" width="160%" height="160%" primitiveUnits="userSpaceOnUse">
+          <feDropShadow dx="0.08" dy="0.16" stdDeviation="0.12" flood-color="#000" flood-opacity="0.5"/>
+        </filter>
+      </defs>
+      <g id="pieces"></g>
+    </svg>
+
+    <x-js src="/playground/squarepuzzle/script.js"/>
+  </body>
+</html>

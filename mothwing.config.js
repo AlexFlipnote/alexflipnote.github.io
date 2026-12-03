@@ -8,7 +8,8 @@ export default defineConfig({
     "static/css/playground.scss": "static/css/playground.css",
     "playground/hexclock/style.scss": "playground/hexclock/style.css",
     "playground/keepscreenon/style.scss": "playground/keepscreenon/style.css",
-    "playground/spooky/style.scss": "playground/spooky/style.css"
+    "playground/spooky/style.scss": "playground/spooky/style.css",
+    "playground/squarepuzzle/style.scss": "playground/squarepuzzle/style.css"
   },
   seo: {
     siteName: "AlexFlipnote",
