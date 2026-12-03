@@ -26,14 +26,24 @@ body {
   right: 0;
   top: 0;
   z-index: 10;
+
+  @media (max-width: 340px) {
+    gap: .5rem;
+    padding: .75rem;
+
+    .bar-side { gap: .5rem; }
+    .bar-button:not(.help-button) { padding: .3rem .6rem; }
+  }
 }
 
+// Shrinks on narrow phones instead of wrapping
 .bar-title {
   align-items: center;
   display: flex;
-  font-size: 1.4rem;
-  gap: .6rem;
+  font-size: clamp(.9rem, 5vw, 1.4rem);
+  gap: .5rem;
   margin: 0;
+  white-space: nowrap;
 }
 
 .bar .help-button {
@@ -132,7 +142,7 @@ body {
 .piece {
   cursor: grab;
 
-  polygon {
+  .wood {
     stroke: rgba(90, 60, 30, .45);
     stroke-linejoin: round;
     stroke-width: 1.5;
@@ -143,10 +153,36 @@ body {
   &:active { cursor: grabbing; }
 }
 
+// Strokes in board units, so the shadow scales with the pieces
+.shadow {
+  pointer-events: none;
+
+  polygon {
+    fill: #000;
+    fill-opacity: .2;
+    stroke-opacity: .2;
+    stroke: #000;
+    stroke-linejoin: round;
+
+    &:nth-child(1) { stroke-width: .02; }
+    &:nth-child(2) { stroke-width: .05; }
+    &:nth-child(3) { stroke-width: .09; }
+  }
+
+  .lifted & polygon {
+    fill-opacity: .16;
+    stroke-opacity: .16;
+
+    &:nth-child(1) { stroke-width: .06; }
+    &:nth-child(2) { stroke-width: .14; }
+    &:nth-child(3) { stroke-width: .24; }
+  }
+}
+
 .board.solved .piece {
   cursor: default;
 
-  polygon { stroke: #14bae4; }
+  .wood { stroke: #14bae4; }
 }
 
 .shine { pointer-events: none; }
