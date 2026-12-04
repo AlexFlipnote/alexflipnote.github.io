@@ -324,7 +324,12 @@ button.help-button {
 .piece {
   cursor: grab;
 
+  // Own layers, so dragging, turning and flipping just move them instead of repainting the board
+  .body,
+  .shadow { will-change: transform; }
+
   .wood {
+    fill: none;
     stroke: rgba(60, 35, 15, .6);
     stroke-linejoin: round;
     stroke-width: 1.5;
