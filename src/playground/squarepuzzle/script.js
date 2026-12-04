@@ -270,7 +270,8 @@ function start() {
   let view = { w: 1, h: 1, top: 0 }
   let grab = null
   let lastTap = null
-  let active = null
+  // Last mouse position, so keys act on whatever piece is under the cursor
+  let mouse = null
   let solved = false
   let startedAt = null
   let timerId = null
@@ -667,7 +668,6 @@ function start() {
 
   function raise(piece) {
     layer.appendChild(piece.wrap)
-    active = piece
   }
 
   function rotate(piece, degrees) {
@@ -813,11 +813,19 @@ function start() {
     wheelAcc = 0
   }, { passive: false })
 
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse") mouse = { x: e.clientX, y: e.clientY }
+  })
+  document.documentElement.addEventListener("mouseleave", () => (mouse = null))
+
   document.addEventListener("keydown", (e) => {
-    if (!active || solved || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return
+    if (solved || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return
+    // Looked up on the spot, pieces may have moved under a still cursor
+    const piece = grab?.piece ?? (mouse && pieceFrom(document.elementFromPoint(mouse.x, mouse.y)))
+    if (!piece) return
     const key = e.key.toLowerCase()
-    if (key === "r") rotate(active, e.shiftKey ? -ROTATE_STEP : ROTATE_STEP)
-    else if (key === "f") flip(active)
+    if (key === "r") rotate(piece, e.shiftKey ? -ROTATE_STEP : ROTATE_STEP)
+    else if (key === "f") flip(piece)
   })
 
   const helpDialog = document.getElementById("help-dialog")
