@@ -17,26 +17,25 @@ a { color: $link; text-decoration: none; }
   @include phone { --navbar-height: 3.5rem; }
 }
 
-// Heading jumps stop below the sticky navbar
-html:has(body.page) {
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--navbar-height) + 1rem);
-  scrollbar-gutter: stable;
-}
-
+// The page itself never scrolls, only .page-content
 body.page {
   display: flex;
   flex-direction: column;
-  height: auto;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .page-content {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  scroll-behavior: smooth;
+  scroll-padding-top: 1rem;
+  scrollbar-gutter: stable;
 
   > main { flex: 1; width: 100%; }
 }
