@@ -11,6 +11,8 @@ const PIECES = [
 // Average seam width in square units. Overlaps get less room, a looser limit lets a mirrored piece pass
 const TOLERANCE = { gap: 0.2, overlap: 0.1, aspect: 1.07 }
 const ROTATE_STEP = 15
+// How far apart, in square units, a piece's corners may want to move when snapping. Swapped triangles are 0.12 off
+const SHAPE_SLACK = 0.04
 const SQUARE_FILL = 0.8
 const SNAP_MS = 220
 const SLIDE_MS = 650
@@ -151,7 +153,7 @@ function evaluate(polys) {
 }
 
 // Tries every turn and mirror of the solution, as the square can be built in any of them.
-// Null when it was built some other way than PIECES
+// Null when it was built some other way than PIECES, like with two pieces swapped
 function snapTargets(polys) {
   const rect = minRect(convexHull(polys.flat()))
   // Pieces only turn in steps, so the square's sides do too
@@ -177,9 +179,12 @@ function snapTargets(polys) {
           return [tx - x, ty - y]
         })
         const far = Math.max(...pulls.map(([dx, dy]) => Math.hypot(dx, dy)))
-        if (far > 0.6) score = Infinity
+        const move = [pulls.reduce((sum, p) => sum + p[0], 0) / pulls.length, pulls.reduce((sum, p) => sum + p[1], 0) / pulls.length]
+        // The right piece only needs sliding, so every corner moves alike. A similar piece in the wrong spot doesn't
+        const misfit = Math.max(...pulls.map(([dx, dy]) => Math.hypot(dx - move[0], dy - move[1])))
+        if (far > 0.6 || misfit > SHAPE_SLACK) score = Infinity
         score += far
-        moves.push([pulls.reduce((sum, p) => sum + p[0], 0) / pulls.length, pulls.reduce((sum, p) => sum + p[1], 0) / pulls.length])
+        moves.push(move)
       }
       if (score < (best?.score ?? Infinity)) best = { score, moves, mirror, cx: rect.cx, cy: rect.cy, angle: turn }
     }
@@ -445,7 +450,8 @@ function start() {
     if (!evaluate(polys).solved || !aligned()) return
     const snap = snapTargets(polys)
     // A one-sided piece laid upside down only leaves thin seams, too small for evaluate to catch
-    if (snap && pieces.some((p, i) => mirrors[i] === null && p.flip !== snap.mirror)) return
+    // Swapped look-alike pieces pass evaluate too, so the build has to match PIECES
+    if (!snap || pieces.some((p, i) => mirrors[i] === null && p.flip !== snap.mirror)) return
     solved = true
     clearInterval(timerId)
     const time = formatTime(performance.now() - (startedAt ?? performance.now()))
@@ -454,8 +460,7 @@ function start() {
     svg.classList.add("solved")
     timerEl.classList.add("solved")
 
-    const rect = minRect(convexHull(polys.flat()))
-    finish(snap, snap ?? { cx: rect.cx, cy: rect.cy, angle: rect.angle }, ++celebration)
+    finish(snap, ++celebration)
   }
 
   // Every edge runs straight or at 45 degrees, so a piece turned a step off can't be part of the square
@@ -502,14 +507,14 @@ function start() {
     return { cx, cy }
   }
 
-  async function finish(snap, square, run) {
+  async function finish(square, run) {
     // Straightens to whichever side is closest to upright
     const quarter = Math.PI / 2
     const turn = Math.round(square.angle / quarter) * quarter - square.angle
     const to = middle()
     const snapped = pieces.map((p, i) => ({
-      x: p.x + (snap?.moves[i][0] ?? 0),
-      y: p.y + (snap?.moves[i][1] ?? 0),
+      x: p.x + square.moves[i][0],
+      y: p.y + square.moves[i][1],
       angle: p.angle
     }))
 
