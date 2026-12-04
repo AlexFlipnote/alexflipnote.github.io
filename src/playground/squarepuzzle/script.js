@@ -3,7 +3,7 @@ const PIECES = [
   { points: [[0, 0], [4, 0], [2, 2]] },
   { points: [[5.5, 0], [8, 0], [8, 2.5]] },
   { points: [[2, 2], [4, 0], [5.5, 0], [8, 2.5], [5.25, 5.25]] },
-  { points: [[0, 0], [5.25, 5.25], [3.5, 7], [0, 3.5]], wood: "plank" },
+  { points: [[0, 0], [5.25, 5.25], [3.5, 7], [0, 3.5]] },
   { points: [[0, 3.5], [4.5, 8], [0, 8]] },
   { points: [[3.5, 7], [8, 2.5], [8, 8], [4.5, 8]] }
 ].map((piece) => ({ ...piece, points: piece.points.map(([x, y]) => [x / 2, y / 2]) }))
@@ -261,6 +261,56 @@ function scramble(mirrors) {
   return best.states
 }
 
+// Wood grain drawn once and shared by every piece. It tiles seamlessly, so each piece can show it at any angle and offset
+const GRAIN = { size: 6, px: 1024, light: [214, 160, 104], dark: [150, 96, 52] }
+
+function hash(x, y, px, py) {
+  x = ((x % px) + px) % px
+  y = ((y % py) + py) % py
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
+  return n - Math.floor(n)
+}
+
+// Repeats every px by py cells, which is what lets the texture tile without seams
+function noise(x, y, px, py) {
+  const ix = Math.floor(x)
+  const iy = Math.floor(y)
+  const fx = x - ix
+  const fy = y - iy
+  const sx = fx * fx * (3 - 2 * fx)
+  const sy = fy * fy * (3 - 2 * fy)
+  const h = (a, b) => hash(a, b, px, py)
+  const top = h(ix, iy) + (h(ix + 1, iy) - h(ix, iy)) * sx
+  const bottom = h(ix, iy + 1) + (h(ix + 1, iy + 1) - h(ix, iy + 1)) * sx
+  return top + (bottom - top) * sy
+}
+
+function woodTexture() {
+  const { px, light, dark } = GRAIN
+  const canvas = document.createElement("canvas")
+  canvas.width = canvas.height = px
+  const ctx = canvas.getContext("2d")
+  const image = ctx.createImageData(px, px)
+  for (let y = 0; y < px; y++) {
+    for (let x = 0; x < px; x++) {
+      const u = x / px
+      const v = y / px
+      // Rings run along the board, bent by slow noise so they wander like real grain
+      const warp = noise(u * 3, v * 6, 3, 6) * 1.6 + noise(u * 9, v * 18, 9, 18) * 0.25
+      const ring = (v * 14 + warp) % 1
+      const band = Math.pow(Math.abs(ring * 2 - 1), 3)
+      // Thin fibres stretched along the grain
+      const fibre = noise(u * 40, v * 600, 40, 600) * 0.35
+      const t = Math.min(1, band * 0.7 + fibre)
+      const i = (y * px + x) * 4
+      for (let c = 0; c < 3; c++) image.data[i + c] = light[c] + (dark[c] - light[c]) * t
+      image.data[i + 3] = 255
+    }
+  }
+  ctx.putImageData(image, 0, 0)
+  return canvas.toDataURL()
+}
+
 start()
 
 function start() {
@@ -292,6 +342,8 @@ function start() {
   // Where the solved square came to rest, so a resize can keep it centred
   let landed = null
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+  const defs = svg.querySelector("defs")
+  const grain = woodTexture()
 
   const pieces = PIECES.map((def, index) => {
     const [cx, cy] = centroid(def.points)
@@ -312,11 +364,23 @@ function start() {
     const poly = document.createElementNS(NS, "polygon")
     poly.classList.add("wood")
     poly.setAttribute("points", points)
-    poly.setAttribute("fill", def.wood === "plank" ? "url(#wood-plank)" : "url(#wood)")
+    // In the piece's own space, so the grain turns and flips along with it
+    const pattern = document.createElementNS(NS, "pattern")
+    pattern.id = `wood-${index}`
+    pattern.setAttribute("patternUnits", "userSpaceOnUse")
+    pattern.setAttribute("width", GRAIN.size)
+    pattern.setAttribute("height", GRAIN.size)
+    const image = document.createElementNS(NS, "image")
+    image.setAttribute("href", grain)
+    image.setAttribute("width", GRAIN.size)
+    image.setAttribute("height", GRAIN.size)
+    pattern.appendChild(image)
+    defs.appendChild(pattern)
+    poly.setAttribute("fill", `url(#wood-${index})`)
     body.appendChild(poly)
     wrap.append(shadow, body)
     layer.appendChild(wrap)
-    return { local, wrap, shadow, body, x: 0, y: 0, angle: 0, flip: 1, squash: 1, lifted: false }
+    return { local, wrap, shadow, body, pattern, x: 0, y: 0, angle: 0, flip: 1, squash: 1, lifted: false }
   })
   const mirrors = pieces.map((p) => mirrorTurn(p.local))
 
@@ -384,6 +448,14 @@ function start() {
     return { cx, cy: Math.max(cy, view.top + 2.1), angle: 0 }
   }
 
+  // Grain at any angle, not just the steps pieces turn in, so lining it up across pieces gives nothing away
+  function regrain(piece) {
+    const { pattern } = piece
+    pattern.setAttribute("x", Math.random() * GRAIN.size)
+    pattern.setAttribute("y", Math.random() * GRAIN.size)
+    pattern.setAttribute("patternTransform", `rotate(${Math.random() * 360})`)
+  }
+
   function fit(piece) {
     const pts = world(piece)
     const pad = 0.1
@@ -403,6 +475,7 @@ function start() {
       pieces[i].angle = normalise(state.turn * ROTATE_STEP)
       pieces[i].flip = state.flip
     })
+    pieces.forEach(regrain)
     // Biggest first, so the small ones fill whatever space is left
     const order = [...pieces].sort((a, b) => Math.abs(signedArea(b.local)) - Math.abs(signedArea(a.local)))
     const placed = []
@@ -569,7 +642,7 @@ function start() {
       poly.setAttribute("points", world(piece).map((p) => p.join(",")).join(" "))
       clip.appendChild(poly)
     }
-    svg.querySelector("defs").appendChild(clip)
+    defs.appendChild(clip)
     const shine = document.createElementNS(NS, "g")
     shine.classList.add("shine")
     shine.setAttribute("clip-path", "url(#shine-clip)")
