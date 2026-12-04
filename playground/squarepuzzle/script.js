@@ -13,10 +13,16 @@ const TOLERANCE = { gap: 0.2, overlap: 0.1, aspect: 1.07 }
 const ROTATE_STEP = 15
 const SQUARE_FILL = 0.8
 const SNAP_MS = 220
+const SLIDE_MS = 650
+// How much smaller the solved square gets on its way to the middle
+const SHRINK = 0.1
 const SPARKS = 36
 const TWINKLES = 22
 const COLOURS = ["#14bae4", "#d4af37", "#fff3d6"]
 const DOUBLE_TAP_MS = 350
+const STEPS = 360 / ROTATE_STEP
+// How many rotate steps a flip is worth when scoring a scramble
+const FLIP_COST = 4
 
 function signedArea(pts) {
   let sum = 0
@@ -181,6 +187,75 @@ function snapTargets(polys) {
   return best
 }
 
+// The turn in steps that makes a piece look like its mirror image, null when no turn does
+function mirrorTurn(local) {
+  const mirrored = local.map(([x, y]) => [-x, y])
+  for (let k = 0; k < STEPS; k++) {
+    const rad = (k * ROTATE_STEP * Math.PI) / 180
+    const c = Math.cos(rad)
+    const s = Math.sin(rad)
+    const turned = local.map(([x, y]) => [x * c - y * s, x * s + y * c])
+    if (mirrored.every(([mx, my]) => turned.some(([tx, ty]) => Math.hypot(mx - tx, my - ty) < 1e-6))) return k
+  }
+  return null
+}
+
+function stepsApart(steps) {
+  const d = ((steps % STEPS) + STEPS) % STEPS
+  return Math.min(d, STEPS - d)
+}
+
+// The fewest rotates and flips needed to line every piece up, across every way the square can be built
+function effort(states, mirrors) {
+  let least = Infinity
+  for (const side of [1, -1]) {
+    for (let turn = 0; turn < STEPS; turn++) {
+      let sum = 0
+      states.forEach((state, i) => {
+        const mirror = mirrors[i]
+        // Flipped, a symmetric piece is the same as the unflipped one turned, so it never needs a flip
+        if (mirror !== null) {
+          const own = state.flip === 1 ? state.turn : state.turn + mirror
+          sum += stepsApart(own - (side === 1 ? turn : turn + mirror))
+        } else if (state.flip === side) {
+          sum += stepsApart(state.turn - turn)
+        } else {
+          sum += FLIP_COST + stepsApart(-state.turn - turn)
+        }
+      })
+      least = Math.min(least, sum)
+    }
+  }
+  return least
+}
+
+// Climbs towards the turns and flips that take the most work to undo, picking at random between equally bad ones
+function scramble(mirrors) {
+  const random = () => ({ flip: Math.random() < 0.5 ? 1 : -1, turn: Math.floor(Math.random() * STEPS) })
+  let best = null
+  for (let restart = 0; restart < 6; restart++) {
+    let states = mirrors.map(random)
+    for (let round = 0; round < 24; round++) {
+      const i = Math.floor(Math.random() * states.length)
+      let top = -1
+      let options = []
+      for (const flip of [1, -1]) {
+        for (let turn = 0; turn < STEPS; turn++) {
+          const next = [...states]
+          next[i] = { flip, turn }
+          const score = effort(next, mirrors)
+          if (score > top) { top = score; options = [] }
+          if (score === top) options.push(next)
+        }
+      }
+      states = options[Math.floor(Math.random() * options.length)]
+    }
+    const score = effort(states, mirrors)
+    if (!best || score > best.score) best = { score, states }
+  }
+  return best.states
+}
+
 start()
 
 function start() {
@@ -204,6 +279,8 @@ function start() {
   // Bumped each round, so a celebration still animating stops when a new round starts
   let celebration = 0
   let stars = null
+  // Where the solved square came to rest, so a resize can keep it centred
+  let landed = null
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 
   const pieces = PIECES.map((def, index) => {
@@ -231,6 +308,7 @@ function start() {
     layer.appendChild(wrap)
     return { local, wrap, shadow, body, x: 0, y: 0, angle: 0, flip: 1, squash: 1, lifted: false }
   })
+  const mirrors = pieces.map((p) => mirrorTurn(p.local))
 
   function world(piece) {
     const rad = (piece.angle * Math.PI) / 180
@@ -273,7 +351,22 @@ function start() {
     svg.setAttribute("viewBox", `0 0 ${view.w} ${view.h}`)
     // Clamping would pull a solved square apart
     if (!solved) pieces.forEach((p) => { clamp(p); render(p) })
-    if (stars) twinkle(JSON.parse(stars.dataset.square), 0)
+    if (landed) {
+      const centre = middle()
+      pieces.forEach((p) => { p.x += centre.cx - landed.cx; p.y += centre.cy - landed.cy; render(p) })
+      landed = centre
+      if (stars) twinkle(landed, 0)
+    }
+  }
+
+  // Middle of the screen, nudged up off the win card in the corner if they'd meet, and never under the header
+  function middle() {
+    const cx = view.w / 2
+    let cy = view.h / 2
+    const card = winEl.getBoundingClientRect()
+    // Measured while still hidden, when it sits a little lower, hence the extra room
+    if (card.right / scale > cx - 2.1) cy = Math.min(cy, (card.top - 16) / scale - 2.1)
+    return { cx, cy: Math.max(cy, view.top + 2.1), angle: 0 }
   }
 
   function fit(piece) {
@@ -289,6 +382,12 @@ function start() {
 
   function shuffle() {
     clearCelebration()
+    // A solved round is over, so shuffling starts a new one
+    if (solved) resetTimer()
+    scramble(mirrors).forEach((state, i) => {
+      pieces[i].angle = normalise(state.turn * ROTATE_STEP)
+      pieces[i].flip = state.flip
+    })
     // Biggest first, so the small ones fill whatever space is left
     const order = [...pieces].sort((a, b) => Math.abs(signedArea(b.local)) - Math.abs(signedArea(a.local)))
     const placed = []
@@ -298,24 +397,31 @@ function start() {
       for (let attempt = 0; attempt < 300; attempt++) {
         piece.x = Math.random() * view.w
         piece.y = view.top + Math.random() * (view.h - view.top)
-        piece.angle = normalise(Math.floor(Math.random() * 24) * ROTATE_STEP)
-        piece.flip = Math.random() < 0.5 ? 1 : -1
         fit(piece)
         const poly = world(piece)
         const covered = placed.reduce((sum, other) => sum + overlapArea(poly, other), 0)
-        if (!best || covered < best.covered) best = { covered, x: piece.x, y: piece.y, angle: piece.angle, flip: piece.flip }
+        if (!best || covered < best.covered) best = { covered, x: piece.x, y: piece.y }
         if (covered === 0 && attempt > 20) break
       }
-      Object.assign(piece, { x: best.x, y: best.y, angle: best.angle, flip: best.flip })
+      Object.assign(piece, { x: best.x, y: best.y })
       placed.push(world(piece))
       render(piece)
     }
     solved = false
+    svg.classList.remove("solved")
+    timerEl.classList.remove("solved")
+    winEl.classList.remove("shown")
+  }
+
+  function resetTimer() {
     startedAt = null
     clearInterval(timerId)
     timerEl.textContent = "0:00"
-    svg.classList.remove("solved")
-    winEl.classList.add("hidden")
+  }
+
+  function restart() {
+    resetTimer()
+    shuffle()
   }
 
   function formatTime(ms) {
@@ -342,32 +448,91 @@ function start() {
     timerEl.textContent = time
     winTime.textContent = time
     svg.classList.add("solved")
-    winEl.classList.remove("hidden")
+    timerEl.classList.add("solved")
 
     const snap = snapTargets(polys)
     const rect = minRect(convexHull(polys.flat()))
-    const square = snap ?? { cx: rect.cx, cy: rect.cy, angle: rect.angle }
-    const run = ++celebration
-    if (!snap || reducedMotion.matches) {
-      snap?.moves.forEach(([dx, dy], i) => { pieces[i].x += dx; pieces[i].y += dy; render(pieces[i]) })
-      if (!reducedMotion.matches) celebrate(square, run)
+    finish(snap, snap ?? { cx: rect.cx, cy: rect.cy, angle: rect.angle }, ++celebration)
+  }
+
+  // Resolves when done, or never if a new round started meanwhile
+  function tween(ms, run, frame) {
+    return new Promise((resolve) => {
+      const began = performance.now()
+      const step = (now) => {
+        if (run !== celebration) return
+        const t = Math.min((now - began) / ms, 1)
+        frame(t, now - began)
+        if (t < 1) requestAnimationFrame(step)
+        else resolve()
+      }
+      requestAnimationFrame(step)
+    })
+  }
+
+  // Squashes and stretches the whole square around its middle
+  function pose({ cx, cy }, sx, sy) {
+    layer.setAttribute("transform", `translate(${cx} ${cy}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`)
+  }
+
+  // Moves the square as one, part of the way from where it was built to where it lands
+  function carry(start, from, to, turn, p) {
+    const cx = from.cx + (to.cx - from.cx) * p
+    const cy = from.cy + (to.cy - from.cy) * p
+    const rad = turn * p
+    const c = Math.cos(rad)
+    const s = Math.sin(rad)
+    pieces.forEach((piece, i) => {
+      const ox = start[i].x - from.cx
+      const oy = start[i].y - from.cy
+      piece.x = cx + ox * c - oy * s
+      piece.y = cy + ox * s + oy * c
+      piece.angle = start[i].angle + (rad * 180) / Math.PI
+      render(piece)
+    })
+    return { cx, cy }
+  }
+
+  async function finish(snap, square, run) {
+    // Straightens to whichever side is closest to upright
+    const quarter = Math.PI / 2
+    const turn = Math.round(square.angle / quarter) * quarter - square.angle
+    const to = middle()
+    const snapped = pieces.map((p, i) => ({
+      x: p.x + (snap?.moves[i][0] ?? 0),
+      y: p.y + (snap?.moves[i][1] ?? 0),
+      angle: p.angle
+    }))
+
+    if (reducedMotion.matches) {
+      carry(snapped, square, to, turn, 1)
+      landed = to
+      winEl.classList.add("shown")
       return
     }
+
+    // Locks in
     const from = pieces.map((p) => [p.x, p.y])
-    const began = performance.now()
-    const slide = (now) => {
-      if (run !== celebration) return
-      const t = Math.min((now - began) / SNAP_MS, 1)
+    await tween(SNAP_MS, run, (t) => {
       const ease = 1 - (1 - t) ** 3
       pieces.forEach((p, i) => {
-        p.x = from[i][0] + snap.moves[i][0] * ease
-        p.y = from[i][1] + snap.moves[i][1] * ease
+        p.x = from[i][0] + (snapped[i].x - from[i][0]) * ease
+        p.y = from[i][1] + (snapped[i].y - from[i][1]) * ease
         render(p)
       })
-      if (t < 1) requestAnimationFrame(slide)
-      else celebrate(square, run)
-    }
-    requestAnimationFrame(slide)
+    })
+
+    // Slides to the middle, shrinking a little and turning upright on the way
+    await tween(SLIDE_MS, run, (t) => {
+      const p = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
+      const at = carry(snapped, square, to, turn, p)
+      const size = 1 - SHRINK * p
+      pose(at, size, size)
+    })
+    pieces.forEach((p) => { p.angle = normalise(Math.round(p.angle)); render(p) })
+    landed = to
+    celebrate(to, run)
+    winEl.classList.add("shown")
   }
 
   function celebrate({ cx, cy, angle }, run) {
@@ -396,21 +561,29 @@ function start() {
     shine.appendChild(turned)
     layer.appendChild(shine)
 
-    const began = performance.now()
-    const animate = (now) => {
-      if (run !== celebration) return
-      const t = now - began
-      const pop = Math.min(t / 450, 1)
-      const size = 1 + 0.045 * Math.sin(pop * Math.PI)
-      layer.setAttribute("transform", `translate(${cx} ${cy}) scale(${size}) translate(${-cx} ${-cy})`)
-      const sweep = Math.min(Math.max((t - 120) / 900, 0), 1)
+    // Springs back from its shrunk size, overshooting a little before it settles, while the shine sweeps over
+    tween(1100, run, (_, ms) => {
+      const size = 1 - SHRINK * Math.exp(-ms / 180) * Math.cos(ms / 60)
+      pose({ cx, cy }, size, size)
+      const sweep = Math.min(Math.max((ms - 120) / 900, 0), 1)
       band.setAttribute("x", -4.5 + sweep * 7.4)
-      if (t < 1100) requestAnimationFrame(animate)
-    }
-    requestAnimationFrame(animate)
+    }).then(() => layer.removeAttribute("transform"))
 
     const burst = overlay({ cx, cy })
     const half = 2 * scale
+
+    // Outlines that ripple out from where it landed
+    COLOURS.slice(0, 2).forEach((colour, i) => {
+      const ring = document.createElement("span")
+      ring.className = "ring"
+      ring.style.cssText = [
+        `--size: ${half * 2}px`,
+        `--angle: ${deg}deg`,
+        `--colour: ${colour}`,
+        `--delay: ${i * 110}ms`
+      ].join(";")
+      burst.append(ring)
+    })
 
     for (let i = 0; i < SPARKS; i++) {
       const a = ((i + Math.random() * 0.6) / SPARKS) * Math.PI * 2
@@ -448,7 +621,6 @@ function start() {
   function twinkle(square, after) {
     stars?.remove()
     stars = overlay(square)
-    stars.dataset.square = JSON.stringify(square)
     const half = 2 * scale
     const place = (star) => {
       const along = (Math.random() * 2 - 1) * half
@@ -475,6 +647,7 @@ function start() {
   function clearCelebration() {
     celebration++
     stars = null
+    landed = null
     layer.removeAttribute("transform")
     layer.querySelector(".shine")?.remove()
     document.getElementById("shine-clip")?.remove()
@@ -635,23 +808,34 @@ function start() {
   }, { passive: false })
 
   document.addEventListener("keydown", (e) => {
-    if (!active || solved || e.ctrlKey || e.metaKey || e.altKey || helpDialog.open) return
+    if (!active || solved || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return
     const key = e.key.toLowerCase()
     if (key === "r") rotate(active, e.shiftKey ? -ROTATE_STEP : ROTATE_STEP)
     else if (key === "f") flip(active)
   })
 
   const helpDialog = document.getElementById("help-dialog")
+  const resetDialog = document.getElementById("reset-dialog")
   document.getElementById("help").addEventListener("click", () => helpDialog.showModal())
-  // Backdrop clicks land on the dialog itself
-  helpDialog.addEventListener("click", (e) => {
-    const r = helpDialog.getBoundingClientRect()
-    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
-    if (!inside) helpDialog.close()
+  timerEl.addEventListener("click", () => {
+    // Escape and backdrop clicks keep the last answer, so it's cleared first
+    resetDialog.returnValue = ""
+    resetDialog.showModal()
+  })
+  for (const dialog of [helpDialog, resetDialog]) {
+    // Backdrop clicks land on the dialog itself
+    dialog.addEventListener("click", (e) => {
+      const r = dialog.getBoundingClientRect()
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+      if (!inside) dialog.close()
+    })
+  }
+  resetDialog.addEventListener("close", () => {
+    if (resetDialog.returnValue === "reset") restart()
   })
 
   document.getElementById("shuffle").addEventListener("click", shuffle)
-  document.getElementById("again").addEventListener("click", shuffle)
+  document.getElementById("again").addEventListener("click", restart)
   window.addEventListener("resize", resize)
 
   resize()
