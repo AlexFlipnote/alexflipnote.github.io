@@ -1,12 +1,12 @@
-// Laid out as the solved 4 by 4 square
+// Laid out as the solved square on an 8 by 8 grid, halved to the 4 by 4 square the game works in
 const PIECES = [
-  { points: [[0, 0], [2, 0], [1, 1]] },
-  { points: [[3, 0], [4, 0], [4, 1]] },
-  { points: [[1, 1], [2, 0], [3, 0], [4, 1], [2.5, 2.5]] },
-  { points: [[0, 0], [2.5, 2.5], [1.625, 3.375], [0, 1.75]], wood: "plank" },
-  { points: [[0, 1.75], [2.25, 4], [0, 4]] },
-  { points: [[1.625, 3.375], [4, 1], [4, 4], [2.25, 4]] }
-]
+  { points: [[0, 0], [4, 0], [2, 2]] },
+  { points: [[5.5, 0], [8, 0], [8, 2.5]] },
+  { points: [[2, 2], [4, 0], [5.5, 0], [8, 2.5], [5.25, 5.25]] },
+  { points: [[0, 0], [5.25, 5.25], [3.5, 7], [0, 3.5]], wood: "plank" },
+  { points: [[0, 3.5], [4.5, 8], [0, 8]] },
+  { points: [[3.5, 7], [8, 2.5], [8, 8], [4.5, 8]] }
+].map((piece) => ({ ...piece, points: piece.points.map(([x, y]) => [x / 2, y / 2]) }))
 
 // Average seam width in square units. Overlaps get less room, a looser limit lets a mirrored piece pass
 const TOLERANCE = { gap: 0.2, overlap: 0.1, aspect: 1.07 }
@@ -181,7 +181,7 @@ function snapTargets(polys) {
         score += far
         moves.push([pulls.reduce((sum, p) => sum + p[0], 0) / pulls.length, pulls.reduce((sum, p) => sum + p[1], 0) / pulls.length])
       }
-      if (score < (best?.score ?? Infinity)) best = { score, moves, cx: rect.cx, cy: rect.cy, angle: turn }
+      if (score < (best?.score ?? Infinity)) best = { score, moves, mirror, cx: rect.cx, cy: rect.cy, angle: turn }
     }
   }
   return best
@@ -443,6 +443,9 @@ function start() {
     if (solved || grab) return
     const polys = pieces.map(world)
     if (!evaluate(polys).solved || !aligned()) return
+    const snap = snapTargets(polys)
+    // A one-sided piece laid upside down only leaves thin seams, too small for evaluate to catch
+    if (snap && pieces.some((p, i) => mirrors[i] === null && p.flip !== snap.mirror)) return
     solved = true
     clearInterval(timerId)
     const time = formatTime(performance.now() - (startedAt ?? performance.now()))
@@ -451,7 +454,6 @@ function start() {
     svg.classList.add("solved")
     timerEl.classList.add("solved")
 
-    const snap = snapTargets(polys)
     const rect = minRect(convexHull(polys.flat()))
     finish(snap, snap ?? { cx: rect.cx, cy: rect.cy, angle: rect.angle }, ++celebration)
   }
