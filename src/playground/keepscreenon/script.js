@@ -5,6 +5,7 @@ const toggleBtn = document.getElementById("wake-toggle")
 const statusText = document.getElementById("status-text")
 const statusLabel = document.getElementById("status-label")
 const unsupportedEl = document.getElementById("unsupported")
+const themeColor = document.querySelector("meta[name=theme-color]")
 
 const supported = "wakeLock" in navigator
 
@@ -13,6 +14,7 @@ function updateUI() {
   toggleBtn.classList.toggle("is-on", enabled)
   toggleBtn.setAttribute("aria-pressed", String(enabled))
   statusText.classList.toggle("is-on", enabled)
+  themeColor.setAttribute("content", enabled ? "#282828" : "#181818")
   statusLabel.textContent = enabled ? "Screen will stay awake" : "Screen can sleep"
 }
 
