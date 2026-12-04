@@ -7,45 +7,60 @@
   </head>
   <body class="dark-theme github">
     <header class="bar">
-      <div>
-        <h1 class="bar-title">
-          Square Puzzle
-          <button id="help" class="bar-button help-button" type="button" aria-label="How to play" aria-haspopup="dialog">?</button>
-        </h1>
-        <div id="win" class="win hidden">
-          <strong>Solved!</strong>
-          <span>Square made in <span id="win-time">0:00</span></span>
-          <button id="again" class="bar-button" type="button">Play again</button>
+      <div class="bar-main">
+        <h1 class="bar-title glass"><span data-i18n="title">Square Puzzle</span></h1>
+        <div id="language" class="language">
+          <button id="language-button" class="bar-button chip language-button" type="button" data-i18n-label="language" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
+            <img id="language-flag" src="/playground/squarepuzzle/flags/en-gb.svg" alt="" width="36" height="36">
+          </button>
+          <ul id="language-menu" class="language-menu" role="menu" data-i18n-label="language" aria-label="Language" hidden></ul>
+        </div>
+        <button id="help" class="bar-button chip help-button" type="button" data-i18n-label="howToPlay" aria-label="How to play" aria-haspopup="dialog"><img src="/playground/squarepuzzle/question_mark.svg" alt="" width="24" height="24"></button>
+        <div id="win" class="win glass" role="status">
+          <div class="win-text">
+            <strong data-i18n="solved">Solved!</strong>
+            <span><span data-i18n="madeIn">Square made in</span> <span id="win-time">0:00</span></span>
+          </div>
+          <button id="again" class="bar-button" type="button" data-i18n="playAgain">Play again</button>
         </div>
       </div>
       <div class="bar-side">
-        <span id="timer" class="timer">0:00</span>
-        <button id="shuffle" class="bar-button" type="button">Shuffle</button>
+        <button id="timer" class="bar-button chip timer" type="button" data-i18n-label="resetTimer" aria-label="Reset timer" aria-haspopup="dialog">0:00</button>
+        <button id="shuffle" class="bar-button chip shuffle-button" type="button" data-i18n="shuffle">Shuffle</button>
       </div>
     </header>
 
-    <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
-      <h2 id="help-title">How to play</h2>
-      <p>Fit all six pieces together into one square.</p>
+    <dialog id="reset-dialog" class="dialog" aria-labelledby="reset-title">
+      <h2 id="reset-title" data-i18n="resetTitle">Reset?</h2>
+      <p data-i18n="resetText">Are you sure you want to reset? The timer goes back to 0:00 and the pieces get shuffled.</p>
+      <form method="dialog">
+        <button class="bar-button" type="submit" value="cancel" autofocus data-i18n="cancel">Cancel</button>
+        <button class="bar-button danger" type="submit" value="reset" data-i18n="reset">Reset</button>
+      </form>
+    </dialog>
+
+    <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
+      <h2 id="help-title" data-i18n="howToPlay">How to play</h2>
+      <p data-i18n="goal">Fit all six pieces together into one square.</p>
       <ul>
-        <li>It has to be a square, not a rectangle</li>
-        <li>Every piece has to be used</li>
-        <li>Pieces can be rotated and flipped however you like</li>
-        <li>There can't be any gaps</li>
+        <li data-i18n="ruleSquare">It has to be a square, not a rectangle</li>
+        <li data-i18n="ruleEvery">Every piece has to be used</li>
+        <li data-i18n="ruleTurn">Pieces can be rotated and flipped however you like</li>
+        <li data-i18n="ruleGaps">There can't be any gaps</li>
       </ul>
-      <h3>Controls</h3>
+      <h3 data-i18n="controls">Controls</h3>
       <dl class="help-mouse">
-        <dt>Move</dt><dd>Drag a piece</dd>
-        <dt>Rotate</dt><dd>Scroll over it, or press R</dd>
-        <dt>Flip</dt><dd>Double-click it, or press F</dd>
+        <dt data-i18n="move">Move</dt><dd data-i18n="drag">Drag a piece</dd>
+        <dt data-i18n="rotate">Rotate</dt><dd data-i18n="rotateMouse">Scroll over it, or press R</dd>
+        <dt data-i18n="flip">Flip</dt><dd data-i18n="flipMouse">Double-click it, or press F</dd>
       </dl>
       <dl class="help-touch">
-        <dt>Move</dt><dd>Drag a piece</dd>
-        <dt>Rotate</dt><dd>Twist it with two fingers</dd>
-        <dt>Flip</dt><dd>Double-tap it</dd>
+        <dt data-i18n="move">Move</dt><dd data-i18n="drag">Drag a piece</dd>
+        <dt data-i18n="rotate">Rotate</dt><dd data-i18n="rotateTouch">Twist it with two fingers</dd>
+        <dt data-i18n="flip">Flip</dt><dd data-i18n="flipTouch">Double-tap it</dd>
       </dl>
       <form method="dialog">
-        <button class="bar-button" type="submit" autofocus>Got it</button>
+        <button class="bar-button primary" type="submit" autofocus data-i18n="gotIt">Got it</button>
       </form>
     </dialog>
 
@@ -68,6 +83,7 @@
       <g id="pieces"></g>
     </svg>
 
+    <x-js src="/playground/squarepuzzle/i18n.js"/>
     <x-js src="/playground/squarepuzzle/script.js"/>
   </body>
 </html>

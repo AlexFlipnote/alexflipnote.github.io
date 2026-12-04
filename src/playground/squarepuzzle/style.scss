@@ -14,58 +14,97 @@ body {
   -webkit-touch-callout: none;
 }
 
+// One row on wide screens, wrapping the timer and shuffle onto their own row if it still won't fit
 .bar {
-  align-items: flex-start;
+  --bar-pad: .9rem;
+  --bar-pad-x: 1.25rem;
+  --title-size: clamp(1rem, 5vw, 1.4rem);
+  // The title card's height, so every card in the bar stands as tall
+  --row-height: calc(var(--title-size) * 1.3 + .9rem + 2px);
+  align-items: stretch;
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
   justify-content: space-between;
   left: 0;
-  padding: .9rem 1.25rem;
+  padding: var(--bar-pad) var(--bar-pad-x);
   pointer-events: none;
   position: fixed;
   right: 0;
   top: 0;
   z-index: 10;
 
-  @media (max-width: 340px) {
+  // Phones: two rows, the title across from shuffle and the flag and help across from the timer
+  @media (max-width: 560px) {
+    display: grid;
     gap: .5rem;
-    padding: .75rem;
+    grid-template-areas:
+      "title title title shuffle"
+      "flag help . timer";
+    grid-template-columns: auto auto 1fr auto;
 
-    .bar-side { gap: .5rem; }
-    .bar-button:not(.help-button) { padding: .3rem .6rem; }
+    .bar-main,
+    .bar-side { display: contents; }
+
+    // Hugs its text instead of filling the space up to shuffle
+    .bar-title { grid-area: title; justify-self: start; max-width: 100%; }
+    .language { grid-area: flag; }
+    .help-button { grid-area: help; }
+    .timer { grid-area: timer; }
+    .shuffle-button { grid-area: shuffle; }
+  }
+
+  @media (max-width: 420px) {
+    --bar-pad: .75rem;
+    --bar-pad-x: .75rem;
   }
 }
 
-// Shrinks on narrow phones instead of wrapping
+// Frosted like ffxiv.watch's cards
+@mixin glass($tint: .05) {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, $tint);
+  border: 1px solid rgba(241, 230, 207, .15);
+  border-radius: .9rem;
+  box-shadow: 0 .75rem 2rem rgba(0, 0, 0, .3);
+}
+
+.glass { @include glass; }
+
+// Each card in the bar stretches to the title's height, so they all line up
+.bar-main {
+  display: flex;
+  gap: .5rem;
+  min-width: 0;
+}
+
+// Cuts off the title only as a last resort, on the very narrowest screens
 .bar-title {
   align-items: center;
   display: flex;
-  font-size: clamp(.9rem, 5vw, 1.4rem);
-  gap: .5rem;
-  margin: 0;
-  white-space: nowrap;
-}
-
-.bar .help-button {
-  align-items: center;
-  border-radius: 50%;
-  display: inline-flex;
-  flex-shrink: 0;
-  font-size: .95rem;
-  height: 1.8rem;
-  justify-content: center;
-  line-height: 1;
+  font-size: var(--title-size);
+  line-height: 1.3;
   margin: 0;
   min-width: 0;
-  padding: 0;
-  width: 1.8rem;
+  padding: .45rem 1rem;
+  white-space: nowrap;
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
-.help-dialog {
-  background: #2b1d15;
-  border: 1px solid rgba(241, 230, 207, .25);
-  border-radius: .8rem;
-  box-shadow: 0 1rem 3rem rgba(0, 0, 0, .5);
+
+// Darker than the bar's glass, so text reads well over the dimmed page
+@mixin dark-glass {
+  @include glass;
+  background: rgba(30, 20, 14, .72);
+}
+
+.dialog {
+  @include dark-glass;
   color: #f1e6cf;
   max-width: min(26rem, calc(100vw - 2rem));
   padding: 1.25rem 1.5rem;
@@ -90,6 +129,7 @@ body {
 
   form {
     display: flex;
+    gap: .5rem;
     justify-content: flex-end;
     margin-top: 1.2rem;
   }
@@ -102,32 +142,166 @@ body {
   .help-touch { display: grid !important; }
 }
 
+// Pushed right, also when it wraps onto its own row
 .bar-side {
-  align-items: center;
   display: flex;
   flex-shrink: 0;
-  gap: .75rem;
+  gap: .5rem;
+  margin-left: auto;
 }
 
-.timer {
-  font-size: 1.2rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: bold;
-}
-
-.bar-button {
-  background: rgba(241, 230, 207, .12);
-  border: 1px solid rgba(241, 230, 207, .3);
-  border-radius: .4rem;
+// Glass tint without its own blur, as it mostly sits on a card that already blurs. Named with the tag to outrank
+// modesta.css's ":root button" background
+button.bar-button {
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(241, 230, 207, .18);
+  border-radius: .6rem;
   color: inherit;
   cursor: pointer;
   font: inherit;
   font-weight: bold;
   padding: .35rem .9rem;
   pointer-events: auto;
-  transition: background-color .2s ease;
+  transition: background-color .2s ease, border-color .2s ease, filter .2s ease;
 
-  &:hover { background: rgba(241, 230, 207, .22); }
+  &:hover { background: rgba(255, 255, 255, .14); }
+
+  &.danger,
+  &.primary {
+    color: #fff;
+
+    &:hover { filter: brightness(1.12); }
+  }
+
+  &.danger,
+  &.danger:hover { background: #e74c3c; border-color: #e74c3c; }
+
+  &.primary,
+  &.primary:hover { background: #3498db; border-color: #3498db; }
+}
+
+// A card of its own in the bar, stretched to the title's height
+button.chip {
+  @include glass;
+  min-height: var(--row-height);
+  padding: 0 1.1rem;
+  transition: background-color .3s ease, border-color .3s ease, color .3s ease;
+
+  @media (max-width: 420px) { padding: 0 .8rem; }
+}
+
+.timer {
+  font-variant-numeric: tabular-nums;
+
+  &.solved,
+  &.solved:hover {
+    background: #2ecc71;
+    border-color: #2ecc71;
+    color: #0e2a19;
+  }
+}
+
+// Square, with the icon scaled with the title. Named with the tag to outrank button.bar-button's padding
+button.help-button {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-width: var(--row-height);
+  padding: 0;
+
+  img {
+    display: block;
+    height: calc(var(--title-size) * 1.3);
+    width: calc(var(--title-size) * 1.3);
+  }
+}
+
+.language {
+  display: flex;
+  position: relative;
+}
+
+// The flag's own rounded rectangle fills the card
+.language-button {
+  align-items: center;
+  display: flex;
+  padding: 0 .55rem;
+
+  @media (max-width: 420px) { padding: 0 .45rem; }
+
+  img {
+    display: block;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35));
+    height: 2rem;
+    width: 2rem;
+  }
+}
+
+// Drops down centred under the flag, which keeps it on screen on narrow phones too
+.language-menu {
+  @include dark-glass;
+  animation: menu-in .18s ease-out;
+  left: 50%;
+  // Centred under the flag, but lined up with its left edge on phones where the flag sits against the screen's edge
+  --menu-x: -50%;
+  list-style: none;
+  margin: 0;
+  min-width: 10rem;
+  padding: .35rem;
+  pointer-events: auto;
+  position: absolute;
+  top: calc(100% + .5rem);
+  transform: translateX(var(--menu-x));
+  transform-origin: top center;
+  z-index: 1;
+
+  @media (max-width: 560px) {
+    --menu-x: 0%;
+    left: 0;
+    transform-origin: top left;
+  }
+
+  &[hidden] { display: none; }
+
+  button {
+    align-items: center;
+    background: none;
+    border: 0;
+    border-radius: .55rem;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    gap: .65rem;
+    padding: .45rem .7rem;
+    text-align: left;
+    width: 100%;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(255, 255, 255, .1);
+      outline: none;
+    }
+
+    &[aria-checked="true"] {
+      background: rgba(255, 255, 255, .06);
+      font-weight: bold;
+    }
+  }
+
+  img {
+    display: block;
+    flex-shrink: 0;
+    height: 1.375rem;
+    width: 1.375rem;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--menu-x), -.4rem) scale(.97);
+  }
 }
 
 .board {
@@ -156,6 +330,10 @@ body {
 // Strokes in board units, so the shadow scales with the pieces
 .shadow {
   pointer-events: none;
+  transition: opacity .4s ease;
+
+  // Gone once solved, so the square looks clean in a screenshot
+  .board.solved & { opacity: 0; }
 
   polygon {
     fill: #000;
@@ -218,6 +396,27 @@ body {
   top: var(--y);
 }
 
+.celebration .ring {
+  animation: ring 750ms cubic-bezier(.2, .7, .3, 1) var(--delay) forwards;
+  background: none;
+  border: 3px solid var(--colour);
+  border-radius: 4%;
+  box-shadow: 0 0 1rem var(--colour), inset 0 0 1rem var(--colour);
+  box-sizing: border-box;
+}
+
+@keyframes ring {
+  0% {
+    opacity: .9;
+    transform: rotate(var(--angle)) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) scale(1.35);
+  }
+}
+
 @keyframes spark {
   0% {
     opacity: 1;
@@ -250,17 +449,43 @@ body {
   }
 }
 
-// Takes the place of the instructions once solved, so it never covers the square
+// Rises in at the bottom left once the square has landed, the same distance from the edges as the bar
 .win {
   align-items: center;
+  bottom: max(var(--bar-pad), env(safe-area-inset-bottom));
   display: flex;
-  flex-wrap: wrap;
-  font-size: .9rem;
-  gap: .3rem .75rem;
-  margin-top: .3rem;
+  gap: 1.25rem;
+  left: var(--bar-pad-x);
+  opacity: 0;
+  padding: .6rem .55rem .6rem 1rem;
+  pointer-events: none;
+  position: fixed;
+  transform: translateY(.75rem) scale(.96);
+  transform-origin: bottom left;
+  transition: opacity .3s ease, transform .3s ease, visibility 0s .3s;
+  visibility: hidden;
+  white-space: nowrap;
 
-  strong { color: #14bae4; }
-  .bar-button { padding: .15rem .7rem; }
+  &.shown {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    // Overshoots a touch on the way in, like the square's spring
+    transition: opacity .35s ease, transform .5s cubic-bezier(.2, .9, .3, 1.35), visibility 0s;
+    visibility: visible;
+  }
 }
 
-.hidden { display: none; }
+.win-text {
+  display: grid;
+  gap: .1rem;
+  line-height: 1.2;
+
+  strong {
+    color: #2ecc71;
+    font-size: 1.05rem;
+  }
+
+  span { font-size: .95rem; }
+  > span { opacity: .85; }
+}
