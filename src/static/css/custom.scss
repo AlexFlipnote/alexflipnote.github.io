@@ -36,6 +36,7 @@ body.page {
   display: flex;
   flex: 1;
   flex-direction: column;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 
   > main { flex: 1; width: 100%; }
 }
@@ -100,8 +101,10 @@ body.page::before {
 
 .navbar {
   box-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+  box-sizing: border-box;
   flex-shrink: 0;
   height: var(--navbar-height);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   position: sticky;
   top: 0;
   user-select: none;

@@ -6,7 +6,7 @@ body {
 }
 
 body {
-  background: radial-gradient(ellipse at 50% 40%, #4a3427 0%, #2b1d15 70%, #1d140e 100%);
+  background: radial-gradient(ellipse at 50% 40%, #4a3427 0%, #2b1d15 70%, #1d140e 100%) #1d140e;
   color: #f1e6cf;
   overscroll-behavior: none;
   user-select: none;
@@ -27,7 +27,7 @@ body {
   gap: .5rem 1rem;
   justify-content: space-between;
   left: 0;
-  padding: var(--bar-pad) var(--bar-pad-x);
+  padding: calc(var(--bar-pad) + env(safe-area-inset-top)) calc(var(--bar-pad-x) + env(safe-area-inset-right)) var(--bar-pad) calc(var(--bar-pad-x) + env(safe-area-inset-left));
   pointer-events: none;
   position: fixed;
   right: 0;
@@ -304,6 +304,14 @@ button.help-button {
   }
 }
 
+// Never shown, the script reads the safe area insets off its padding to keep pieces out from under a notch or home bar
+.safe-area {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  pointer-events: none;
+  position: fixed;
+  visibility: hidden;
+}
+
 .board {
   display: block;
   height: 100%;
@@ -452,10 +460,10 @@ button.help-button {
 // Rises in at the bottom left once the square has landed, the same distance from the edges as the bar
 .win {
   align-items: center;
-  bottom: max(var(--bar-pad), env(safe-area-inset-bottom));
+  bottom: calc(var(--bar-pad) + env(safe-area-inset-bottom));
   display: flex;
   gap: 1.25rem;
-  left: var(--bar-pad-x);
+  left: calc(var(--bar-pad-x) + env(safe-area-inset-left));
   opacity: 0;
   padding: .6rem .55rem .6rem 1rem;
   pointer-events: none;
