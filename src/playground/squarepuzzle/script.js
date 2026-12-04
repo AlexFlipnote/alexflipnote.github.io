@@ -441,7 +441,7 @@ function start() {
     // Releasing the piece checks again
     if (solved || grab) return
     const polys = pieces.map(world)
-    if (!evaluate(polys).solved) return
+    if (!evaluate(polys).solved || !aligned()) return
     solved = true
     clearInterval(timerId)
     const time = formatTime(performance.now() - (startedAt ?? performance.now()))
@@ -453,6 +453,12 @@ function start() {
     const snap = snapTargets(polys)
     const rect = minRect(convexHull(polys.flat()))
     finish(snap, snap ?? { cx: rect.cx, cy: rect.cy, angle: rect.angle }, ++celebration)
+  }
+
+  // Every edge runs straight or at 45 degrees, so a piece turned a step off can't be part of the square
+  function aligned() {
+    const base = pieces[0].angle
+    return pieces.every((p) => (((Math.round(p.angle - base) % 45) + 45) % 45) === 0)
   }
 
   // Resolves when done, or never if a new round started meanwhile
