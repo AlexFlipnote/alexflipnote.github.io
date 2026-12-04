@@ -332,9 +332,10 @@ function start() {
 
   function render(piece) {
     const shape = `scale(${piece.squash} 1) rotate(${piece.angle}) scale(${piece.flip} 1)`
-    const [dx, dy] = piece.lifted ? [0.08, 0.16] : [0.03, 0.05]
-    piece.body.setAttribute("transform", `translate(${piece.x} ${piece.y}) ${shape}`)
-    piece.shadow.setAttribute("transform", `translate(${piece.x + dx} ${piece.y + dy}) ${shape}`)
+    // Centred under the piece, so its edges are just as easy to see on every side
+    const place = `translate(${piece.x} ${piece.y}) ${shape}`
+    piece.body.setAttribute("transform", place)
+    piece.shadow.setAttribute("transform", place)
   }
 
   function lift(piece, lifted) {
