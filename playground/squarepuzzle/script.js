@@ -261,55 +261,9 @@ function scramble(mirrors) {
   return best.states
 }
 
-// Wood grain drawn once and shared by every piece. It tiles seamlessly, so each piece can show it at any angle and offset
-const GRAIN = { size: 6, px: 1024, light: [214, 160, 104], dark: [150, 96, 52] }
-
-function hash(x, y, px, py) {
-  x = ((x % px) + px) % px
-  y = ((y % py) + py) % py
-  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
-  return n - Math.floor(n)
-}
-
-// Repeats every px by py cells, which is what lets the texture tile without seams
-function noise(x, y, px, py) {
-  const ix = Math.floor(x)
-  const iy = Math.floor(y)
-  const fx = x - ix
-  const fy = y - iy
-  const sx = fx * fx * (3 - 2 * fx)
-  const sy = fy * fy * (3 - 2 * fy)
-  const h = (a, b) => hash(a, b, px, py)
-  const top = h(ix, iy) + (h(ix + 1, iy) - h(ix, iy)) * sx
-  const bottom = h(ix, iy + 1) + (h(ix + 1, iy + 1) - h(ix, iy + 1)) * sx
-  return top + (bottom - top) * sy
-}
-
-function woodTexture() {
-  const { px, light, dark } = GRAIN
-  const canvas = document.createElement("canvas")
-  canvas.width = canvas.height = px
-  const ctx = canvas.getContext("2d")
-  const image = ctx.createImageData(px, px)
-  for (let y = 0; y < px; y++) {
-    for (let x = 0; x < px; x++) {
-      const u = x / px
-      const v = y / px
-      // Rings run along the board, bent by slow noise so they wander like real grain
-      const warp = noise(u * 3, v * 6, 3, 6) * 1.6 + noise(u * 9, v * 18, 9, 18) * 0.25
-      const ring = (v * 14 + warp) % 1
-      const band = Math.pow(Math.abs(ring * 2 - 1), 3)
-      // Thin fibres stretched along the grain
-      const fibre = noise(u * 40, v * 600, 40, 600) * 0.35
-      const t = Math.min(1, band * 0.7 + fibre)
-      const i = (y * px + x) * 4
-      for (let c = 0; c < 3; c++) image.data[i + c] = light[c] + (dark[c] - light[c]) * t
-      image.data[i + 3] = 255
-    }
-  }
-  ctx.putImageData(image, 0, 0)
-  return canvas.toDataURL()
-}
+// Wood grain shared by every piece, baked to an image since drawing it at load froze slower phones for seconds
+// Big enough in board units to cover any piece at any angle, with a little room left to nudge it around
+const GRAIN = { size: 6, src: "/playground/squarepuzzle/wood.webp" }
 
 start()
 
@@ -343,7 +297,6 @@ function start() {
   let landed = null
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
   const defs = svg.querySelector("defs")
-  const grain = woodTexture()
 
   const pieces = PIECES.map((def, index) => {
     const [cx, cy] = centroid(def.points)
@@ -361,26 +314,32 @@ function start() {
       shadow.appendChild(copy)
     }
     const body = document.createElementNS(NS, "g")
+    body.classList.add("body")
+    // One plain image clipped to the piece, a tiled pattern costs far more to repaint, mostly on iOS
+    // In the piece's own space, so the grain turns and flips along with it
+    const clip = document.createElementNS(NS, "clipPath")
+    clip.id = `piece-${index}`
+    const outline = document.createElementNS(NS, "polygon")
+    outline.setAttribute("points", points)
+    clip.appendChild(outline)
+    defs.appendChild(clip)
+    const grain = document.createElementNS(NS, "g")
+    grain.setAttribute("clip-path", `url(#piece-${index})`)
+    const image = document.createElementNS(NS, "image")
+    image.setAttribute("href", GRAIN.src)
+    image.setAttribute("x", -GRAIN.size / 2)
+    image.setAttribute("y", -GRAIN.size / 2)
+    image.setAttribute("width", GRAIN.size)
+    image.setAttribute("height", GRAIN.size)
+    grain.appendChild(image)
     const poly = document.createElementNS(NS, "polygon")
     poly.classList.add("wood")
     poly.setAttribute("points", points)
-    // In the piece's own space, so the grain turns and flips along with it
-    const pattern = document.createElementNS(NS, "pattern")
-    pattern.id = `wood-${index}`
-    pattern.setAttribute("patternUnits", "userSpaceOnUse")
-    pattern.setAttribute("width", GRAIN.size)
-    pattern.setAttribute("height", GRAIN.size)
-    const image = document.createElementNS(NS, "image")
-    image.setAttribute("href", grain)
-    image.setAttribute("width", GRAIN.size)
-    image.setAttribute("height", GRAIN.size)
-    pattern.appendChild(image)
-    defs.appendChild(pattern)
-    poly.setAttribute("fill", `url(#wood-${index})`)
-    body.appendChild(poly)
+    body.append(grain, poly)
     wrap.append(shadow, body)
     layer.appendChild(wrap)
-    return { local, wrap, shadow, body, pattern, x: 0, y: 0, angle: 0, flip: 1, squash: 1, lifted: false }
+    const reach = Math.max(...local.map(([x, y]) => Math.hypot(x, y)))
+    return { local, wrap, shadow, body, image, reach, x: 0, y: 0, angle: 0, flip: 1, squash: 1, lifted: false }
   })
   const mirrors = pieces.map((p) => mirrorTurn(p.local))
 
@@ -395,11 +354,11 @@ function start() {
   }
 
   function render(piece) {
-    const shape = `scale(${piece.squash} 1) rotate(${piece.angle}) scale(${piece.flip} 1)`
+    // A CSS transform rather than the attribute, so the browser moves the piece's own layer instead of repainting the board
     // Centred under the piece, so its edges are just as easy to see on every side
-    const place = `translate(${piece.x} ${piece.y}) ${shape}`
-    piece.body.setAttribute("transform", place)
-    piece.shadow.setAttribute("transform", place)
+    const place = `translate(${piece.x}px, ${piece.y}px) scale(${piece.squash}, 1) rotate(${piece.angle}deg) scale(${piece.flip}, 1)`
+    piece.body.style.transform = place
+    piece.shadow.style.transform = place
   }
 
   function lift(piece, lifted) {
@@ -450,10 +409,11 @@ function start() {
 
   // Grain at any angle, not just the steps pieces turn in, so lining it up across pieces gives nothing away
   function regrain(piece) {
-    const { pattern } = piece
-    pattern.setAttribute("x", Math.random() * GRAIN.size)
-    pattern.setAttribute("y", Math.random() * GRAIN.size)
-    pattern.setAttribute("patternTransform", `rotate(${Math.random() * 360})`)
+    // Nudged only as far as the image still covers the whole piece at any angle
+    const room = Math.max(0, GRAIN.size / 2 - piece.reach - 0.05)
+    const a = Math.random() * Math.PI * 2
+    const d = Math.sqrt(Math.random()) * room
+    piece.image.setAttribute("transform", `translate(${Math.cos(a) * d} ${Math.sin(a) * d}) rotate(${Math.random() * 360})`)
   }
 
   function fit(piece) {
