@@ -272,7 +272,11 @@ function start() {
   const winTime = document.getElementById("win-time")
 
   let scale = 1
-  let view = { w: 1, h: 1, top: 0 }
+  // The whole board, plus the edges pieces stay inside of, clear of the header and any notch or home bar
+  let view = { w: 1, h: 1, top: 0, left: 0, right: 1, bottom: 1 }
+  const safeArea = document.createElement("div")
+  safeArea.className = "safe-area"
+  document.body.append(safeArea)
   let grab = null
   let lastTap = null
   // Last mouse position, so keys act on whatever piece is under the cursor
@@ -340,8 +344,8 @@ function start() {
   }
 
   function clamp(piece) {
-    piece.x = Math.min(Math.max(piece.x, 0.3), view.w - 0.3)
-    piece.y = Math.min(Math.max(piece.y, view.top * 0.5), view.h - 0.3)
+    piece.x = Math.min(Math.max(piece.x, view.left + 0.3), view.right - 0.3)
+    piece.y = Math.min(Math.max(piece.y, view.top * 0.5), view.bottom - 0.3)
   }
 
   function normalise(angle) {
@@ -352,8 +356,12 @@ function start() {
     const w = window.innerWidth
     const h = window.innerHeight
     const header = document.querySelector(".bar").offsetHeight
-    scale = (Math.min(w, h - header) * SQUARE_FILL) / 4
-    view = { w: w / scale, h: h / scale, top: header / scale }
+    const inset = getComputedStyle(safeArea)
+    const left = parseFloat(inset.paddingLeft) || 0
+    const right = parseFloat(inset.paddingRight) || 0
+    const bottom = parseFloat(inset.paddingBottom) || 0
+    scale = (Math.min(w - left - right, h - header - bottom) * SQUARE_FILL) / 4
+    view = { w: w / scale, h: h / scale, top: header / scale, left: left / scale, right: (w - right) / scale, bottom: (h - bottom) / scale }
     svg.setAttribute("viewBox", `0 0 ${view.w} ${view.h}`)
     // Clamping would pull a solved square apart
     if (!solved) pieces.forEach((p) => { clamp(p); render(p) })
@@ -367,8 +375,8 @@ function start() {
 
   // Middle of the screen, nudged up off the win card in the corner if they'd meet, and never under the header
   function middle() {
-    const cx = view.w / 2
-    let cy = view.h / 2
+    const cx = (view.left + view.right) / 2
+    let cy = view.bottom / 2
     const card = winEl.getBoundingClientRect()
     // Measured while still hidden, when it sits a little lower, hence the extra room
     if (card.right / scale > cx - 2.1) cy = Math.min(cy, (card.top - 16) / scale - 2.1)
@@ -382,8 +390,8 @@ function start() {
     const maxX = Math.max(...pts.map((p) => p[0]))
     const minY = Math.min(...pts.map((p) => p[1]))
     const maxY = Math.max(...pts.map((p) => p[1]))
-    piece.x += Math.max(0, pad - minX) - Math.max(0, maxX - (view.w - pad))
-    piece.y += Math.max(0, view.top + pad - minY) - Math.max(0, maxY - (view.h - pad))
+    piece.x += Math.max(0, view.left + pad - minX) - Math.max(0, maxX - (view.right - pad))
+    piece.y += Math.max(0, view.top + pad - minY) - Math.max(0, maxY - (view.bottom - pad))
   }
 
   function shuffle() {
@@ -401,8 +409,8 @@ function start() {
       piece.squash = 1
       let best = null
       for (let attempt = 0; attempt < 300; attempt++) {
-        piece.x = Math.random() * view.w
-        piece.y = view.top + Math.random() * (view.h - view.top)
+        piece.x = view.left + Math.random() * (view.right - view.left)
+        piece.y = view.top + Math.random() * (view.bottom - view.top)
         fit(piece)
         const poly = world(piece)
         const covered = placed.reduce((sum, other) => sum + overlapArea(poly, other), 0)
