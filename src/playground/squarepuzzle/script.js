@@ -15,6 +15,8 @@ const ROTATE_STEP = 15
 const SHAPE_SLACK = 0.04
 const SQUARE_FILL = 0.8
 const SNAP_MS = 220
+// In square units. Snaps to any facing edge, right or wrong, so it gives no hint
+const MAGNET = { reach: 0.15, corner: 0.15, along: 0.3, ms: 90 }
 const SLIDE_MS = 650
 // How much smaller the solved square gets on its way to the middle
 const SHRINK = 0.1
@@ -526,7 +528,6 @@ function start() {
     })
   }
 
-  // Squashes and stretches the whole square around its middle
   function pose({ cx, cy }, sx, sy) {
     layer.setAttribute("transform", `translate(${cx} ${cy}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`)
   }
@@ -550,7 +551,6 @@ function start() {
   }
 
   async function finish(square, run) {
-    // Straightens to whichever side is closest to upright
     const quarter = Math.PI / 2
     const turn = Math.round(square.angle / quarter) * quarter - square.angle
     const to = middle()
@@ -567,7 +567,6 @@ function start() {
       return
     }
 
-    // Locks in
     const from = pieces.map((p) => [p.x, p.y])
     await tween(SNAP_MS, run, (t) => {
       const ease = 1 - (1 - t) ** 3
@@ -578,7 +577,6 @@ function start() {
       })
     })
 
-    // Slides to the middle, shrinking a little and turning upright on the way
     await tween(SLIDE_MS, run, (t) => {
       const p = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
       const at = carry(snapped, square, to, turn, p)
@@ -628,7 +626,6 @@ function start() {
     const burst = overlay({ cx, cy })
     const half = 2 * scale
 
-    // Outlines that ripple out from where it landed
     COLOURS.slice(0, 2).forEach((colour, i) => {
       const ring = document.createElement("span")
       ring.className = "ring"
@@ -713,6 +710,98 @@ function start() {
   function checkSoon() {
     clearTimeout(checkId)
     checkId = setTimeout(check, 250)
+  }
+
+  function facingEdge(piece, skip) {
+    // Same winding everywhere, so edges that touch run opposite ways and the outward normal is on the same side
+    const mine = positive(world(piece))
+    const others = pieces.filter((p) => p !== piece).map((p) => positive(world(p)))
+    let best = null
+    for (let i = 0; i < mine.length; i++) {
+      const a = mine[i]
+      const b = mine[(i + 1) % mine.length]
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+      if (len < 1e-6) continue
+      const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len]
+      if (skip && Math.abs(dir[0] * skip[0] + dir[1] * skip[1]) > 0.999) continue
+      const out = [dir[1], -dir[0]]
+      for (const other of others) {
+        for (let j = 0; j < other.length; j++) {
+          const c = other[j]
+          const d = other[(j + 1) % other.length]
+          const olen = Math.hypot(d[0] - c[0], d[1] - c[1])
+          if (olen < 1e-6) continue
+          // Pieces only turn in steps, so facing edges are exactly opposite
+          if (((d[0] - c[0]) * dir[0] + (d[1] - c[1]) * dir[1]) / olen > -0.999) continue
+          const gap = (c[0] - a[0]) * out[0] + (c[1] - a[1]) * out[1]
+          if (Math.abs(gap) > MAGNET.reach || (best && Math.abs(gap) >= Math.abs(best.gap))) continue
+          const t1 = (c[0] - a[0]) * dir[0] + (c[1] - a[1]) * dir[1]
+          const t2 = (d[0] - a[0]) * dir[0] + (d[1] - a[1]) * dir[1]
+          const shared = Math.min(len, Math.max(t1, t2)) - Math.max(0, Math.min(t1, t2))
+          if (shared < Math.min(MAGNET.along, Math.min(len, olen) * 0.5)) continue
+          best = { gap, dir, out, ends: [t1, t2], len }
+        }
+      }
+    }
+    return best
+  }
+
+  function magnet(piece) {
+    const first = facingEdge(piece)
+    if (!first) return null
+    const x = piece.x
+    const y = piece.y
+    let dx = first.out[0] * first.gap
+    let dy = first.out[1] * first.gap
+    piece.x = x + dx
+    piece.y = y + dy
+    const second = facingEdge(piece, first.dir)
+    // Slides along the first edge so it stays flush, a 45 degree second edge would otherwise pull it off
+    const along = second && second.gap / (first.dir[0] * second.out[0] + first.dir[1] * second.out[1])
+    if (second && Math.abs(along) <= MAGNET.reach * 1.5) {
+      dx += first.dir[0] * along
+      dy += first.dir[1] * along
+    } else {
+      let shift = null
+      for (const mine of [0, first.len]) {
+        for (const theirs of first.ends) {
+          const s = theirs - mine
+          if (Math.abs(s) <= MAGNET.corner && (shift === null || Math.abs(s) < Math.abs(shift))) shift = s
+        }
+      }
+      if (shift !== null) {
+        dx += first.dir[0] * shift
+        dy += first.dir[1] * shift
+      }
+    }
+    piece.x = x
+    piece.y = y
+    return Math.hypot(dx, dy) > 1e-4 ? { x: x + dx, y: y + dy } : null
+  }
+
+  function settle(piece, done) {
+    const to = magnet(piece)
+    if (!to) return done()
+    navigator.vibrate?.(8)
+    const from = { x: piece.x, y: piece.y }
+    if (reducedMotion.matches) {
+      Object.assign(piece, to)
+      render(piece)
+      return done()
+    }
+    const began = performance.now()
+    const step = (now) => {
+      // Picked up again mid-slide
+      if (grab?.piece === piece) return
+      const t = Math.min((now - began) / MAGNET.ms, 1)
+      const ease = 1 - (1 - t) ** 3
+      piece.x = from.x + (to.x - from.x) * ease
+      piece.y = from.y + (to.y - from.y) * ease
+      render(piece)
+      if (t < 1) requestAnimationFrame(step)
+      else done()
+    }
+    requestAnimationFrame(step)
   }
 
   function raise(piece) {
@@ -830,7 +919,7 @@ function start() {
     const tap = e.type === "pointerup" && !moved && now - downAt < 300
     if (!tap) {
       lastTap = null
-      check()
+      settle(piece, check)
       return
     }
     if (lastTap?.piece === piece && now - lastTap.time < DOUBLE_TAP_MS) {
