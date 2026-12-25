@@ -1,6 +1,8 @@
 // apps.js puts GAME, VERSION and FILES on top
 const PREFIX = `${GAME}-`
 const CACHE = PREFIX + VERSION
+// Bad signal shouldn't mean staring at a black screen
+const PATIENCE_MS = 400
 
 async function save(cache, url) {
   // Cloudflare hoards old files for hours, a new ?v= gets past it
@@ -23,19 +25,22 @@ self.addEventListener("activate", (event) => {
   })())
 })
 
-// Network first, the saved copy is only for when you're offline
+// Network first, the saved copy is for when you're offline or it's taking forever
 self.addEventListener("fetch", (event) => {
   const { request } = event
-  if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return
+  const url = new URL(request.url)
+  if (request.method !== "GET" || url.origin !== location.origin) return
 
   event.respondWith((async () => {
-    try {
-      return await fetch(request, { cache: "no-cache" })
-    } catch (error) {
-      const cache = await caches.open(CACHE)
-      const saved = await cache.match(request.mode === "navigate" ? `/games/${GAME}/` : request)
-      if (saved) return saved
-      throw error
-    }
+    const cache = await caches.open(CACHE)
+    const saved = await cache.match(request.mode === "navigate" ? `/games/${GAME}/` : request)
+    // A new file gets a new ?v=, so these are never old
+    if (saved && url.searchParams.has("v")) return saved
+    const fresh = fetch(request, { cache: "no-cache" })
+    if (!saved) return fresh
+    return Promise.race([
+      fresh.catch(() => saved),
+      new Promise((done) => setTimeout(done, PATIENCE_MS, saved))
+    ])
   })())
 })
