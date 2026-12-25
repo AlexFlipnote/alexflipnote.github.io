@@ -28,6 +28,7 @@ const LANGUAGES = {
     flipMouse: "Double-click it, or press F",
     rotateTouch: "Twist it with two fingers",
     flipTouch: "Double-tap it",
+    version: "Version",
     gotIt: "Got it",
     language: "Language"
   },
@@ -60,6 +61,7 @@ const LANGUAGES = {
     flipMouse: "Dobbeltklikk på den, eller trykk F",
     rotateTouch: "Vri den med to fingre",
     flipTouch: "Dobbelttrykk på den",
+    version: "Versjon",
     gotIt: "Skjønner",
     language: "Språk"
   },
@@ -92,6 +94,7 @@ const LANGUAGES = {
     flipMouse: "Haz doble clic en ella, o pulsa F",
     rotateTouch: "Gírala con dos dedos",
     flipTouch: "Tócala dos veces",
+    version: "Versión",
     gotIt: "Entendido",
     language: "Idioma"
   }

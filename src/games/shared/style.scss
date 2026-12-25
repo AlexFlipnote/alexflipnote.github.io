@@ -299,6 +299,9 @@ body {
 
 .note { font-size: .9rem; opacity: .85; }
 
+// Shares the row with the button
+.dialog .version { align-self: center; font-size: .75rem; margin: 0 auto 0 0; opacity: .6; }
+
 fieldset {
   border: 0;
   margin: 0 0 1.1rem;
