@@ -3,6 +3,8 @@
   <head>
     <x-html src="partials/games-head.html"/>
     <link rel="icon" type="image/png" href="/games/solitaire/logo.png?v=1">
+    <link rel="apple-touch-icon" href="/games/solitaire/icon-apple-180.png">
+    <link rel="manifest" href="/games/solitaire/app.webmanifest">
     <meta name="theme-color" content="#1d5226">
     <x-seo title="Solitaire" description="Classic Klondike on the grass, with a pixel deck of my own characters. Draw three or draw one."/>
     <x-css src="/games/solitaire/style.css"/>
@@ -148,6 +150,7 @@
       </form>
     </dialog>
 
+    <x-js src="/games/shared/offline.js"/>
     <x-js src="/games/shared/language.js"/>
     <x-js src="/games/solitaire/i18n.js"/>
     <x-js src="/games/solitaire/rules.js"/>

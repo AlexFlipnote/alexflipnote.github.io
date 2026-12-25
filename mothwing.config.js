@@ -1,4 +1,5 @@
 import { defineConfig } from "mothwing"
+import writeApps from "./src/helpers/apps.js"
 
 export default defineConfig({
   domain: "alexflipnote.dev",
@@ -29,5 +30,6 @@ export default defineConfig({
   sitemap: true,
   activeLinks: true,
   robots: true,
-  cname: true
+  cname: true,
+  after: [writeApps]
 })
