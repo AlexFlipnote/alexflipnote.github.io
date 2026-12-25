@@ -1,4 +1,4 @@
-// Laid out as the solved square on an 8 by 8 grid, halved to the 4 by 4 square the game works in
+// The solved square on an 8x8 grid, halved to 4x4 in game
 const PIECES = [
   { points: [[0, 0], [4, 0], [2, 2]] },
   { points: [[5.5, 0], [8, 0], [8, 2.5]] },
@@ -8,24 +8,23 @@ const PIECES = [
   { points: [[3.5, 7], [8, 2.5], [8, 8], [4.5, 8]] }
 ].map((piece) => ({ ...piece, points: piece.points.map(([x, y]) => [x / 2, y / 2]) }))
 
-// Average seam width in square units. Overlaps get less room, a looser limit lets a mirrored piece pass
+// Average gap allowed. Overlaps get less, or mirrored pieces sneak through
 const TOLERANCE = { gap: 0.2, overlap: 0.1, aspect: 1.07 }
 const ROTATE_STEP = 15
-// How far apart, in square units, a piece's corners may want to move when snapping. Swapped triangles are 0.12 off
+// How far corners may move to snap. Swapped triangles are only 0.12 off, the bastards
 const SHAPE_SLACK = 0.04
 const SQUARE_FILL = 0.8
 const SNAP_MS = 220
-// In square units. Snaps to any facing edge, right or wrong, so it gives no hint
+// Snaps to any edge, right or wrong. No free hints
 const MAGNET = { reach: 0.15, corner: 0.15, along: 0.3, ms: 90 }
 const SLIDE_MS = 650
-// How much smaller the solved square gets on its way to the middle
 const SHRINK = 0.1
 const SPARKS = 36
 const TWINKLES = 22
 const COLOURS = ["#14bae4", "#d4af37", "#fff3d6"]
 const DOUBLE_TAP_MS = 350
 const STEPS = 360 / ROTATE_STEP
-// How many rotate steps a flip is worth when scoring a scramble
+// A flip counts as this many rotates when scrambling
 const FLIP_COST = 4
 
 function signedArea(pts) {
@@ -74,7 +73,7 @@ function convexHull(points) {
   return [...half(pts), ...half([...pts].reverse())]
 }
 
-// The smallest rectangle around a convex hull lies along one of its edges
+// The smallest box always lies along one of the edges. Maths, just trust it
 function minRect(hull) {
   let best = { area: Infinity, w: 0, h: 0 }
   for (let i = 0; i < hull.length; i++) {
@@ -102,7 +101,7 @@ function minRect(hull) {
   return best
 }
 
-// Sutherland-Hodgman, needs both polygons convex with positive area
+// Sutherland-Hodgman. Convex only, and positive area or it breaks
 function clipConvex(subject, clip) {
   let out = subject
   for (let i = 0; i < clip.length && out.length; i++) {
@@ -139,7 +138,7 @@ function perimeter(pts) {
 
 function evaluate(polys) {
   const total = polys.reduce((sum, p) => sum + Math.abs(signedArea(p)), 0)
-  // Every edge that isn't the square's outline is shared by two pieces
+  // Edges on the outline have no neighbour, all the others do
   const seams = (polys.reduce((sum, p) => sum + perimeter(p), 0) - 4 * Math.sqrt(total)) / 2
   const allowed = (width) => (seams * width) / total
   let overlap = 0
@@ -154,11 +153,9 @@ function evaluate(polys) {
   return { solved, gap, overlap, aspect }
 }
 
-// Tries every turn and mirror of the solution, as the square can be built in any of them.
-// Null when it was built some other way than PIECES, like with two pieces swapped
+// Tries every turn and mirror of the solution. Null if you built it some other way, like with two pieces swapped
 function snapTargets(polys) {
   const rect = minRect(convexHull(polys.flat()))
-  // Pieces only turn in steps, so the square's sides do too
   const step = (ROTATE_STEP * Math.PI) / 180
   const turn = Math.round(rect.angle / step) * step
   let best = null
@@ -182,7 +179,7 @@ function snapTargets(polys) {
         })
         const far = Math.max(...pulls.map(([dx, dy]) => Math.hypot(dx, dy)))
         const move = [pulls.reduce((sum, p) => sum + p[0], 0) / pulls.length, pulls.reduce((sum, p) => sum + p[1], 0) / pulls.length]
-        // The right piece only needs sliding, so every corner moves alike. A similar piece in the wrong spot doesn't
+        // The right piece only slides. A lookalike in the wrong spot doesn't
         const misfit = Math.max(...pulls.map(([dx, dy]) => Math.hypot(dx - move[0], dy - move[1])))
         if (far > 0.6 || misfit > SHAPE_SLACK) score = Infinity
         score += far
@@ -194,7 +191,7 @@ function snapTargets(polys) {
   return best
 }
 
-// The turn in steps that makes a piece look like its mirror image, null when no turn does
+// Turns needed to look like its own mirror image, null if it never does
 function mirrorTurn(local) {
   const mirrored = local.map(([x, y]) => [-x, y])
   for (let k = 0; k < STEPS; k++) {
@@ -212,7 +209,7 @@ function stepsApart(steps) {
   return Math.min(d, STEPS - d)
 }
 
-// The fewest rotates and flips needed to line every piece up, across every way the square can be built
+// Fewest rotates and flips to solve it
 function effort(states, mirrors) {
   let least = Infinity
   for (const side of [1, -1]) {
@@ -220,7 +217,7 @@ function effort(states, mirrors) {
       let sum = 0
       states.forEach((state, i) => {
         const mirror = mirrors[i]
-        // Flipped, a symmetric piece is the same as the unflipped one turned, so it never needs a flip
+        // Symmetric pieces never need a flip, turning does the same
         if (mirror !== null) {
           const own = state.flip === 1 ? state.turn : state.turn + mirror
           sum += stepsApart(own - (side === 1 ? turn : turn + mirror))
@@ -236,7 +233,7 @@ function effort(states, mirrors) {
   return least
 }
 
-// Climbs towards the turns and flips that take the most work to undo, picking at random between equally bad ones
+// Keeps making it worse until it's as annoying as possible to undo
 function scramble(mirrors) {
   const random = () => ({ flip: Math.random() < 0.5 ? 1 : -1, turn: Math.floor(Math.random() * STEPS) })
   let best = null
@@ -263,9 +260,8 @@ function scramble(mirrors) {
   return best.states
 }
 
-// Wood grain shared by every piece, baked to an image since drawing it at load froze slower phones for seconds
-// Big enough in board units to cover any piece at any angle, with a little room left to nudge it around
-const GRAIN = { size: 6, src: "/playground/squarepuzzle/wood.webp" }
+// One big baked image of wood. Drawing it live froze older phones for SECONDS, never again
+const GRAIN = { size: 6, src: "/games/squarepuzzle/wood.webp" }
 
 start()
 
@@ -278,24 +274,24 @@ function start() {
   const winTime = document.getElementById("win-time")
 
   let scale = 1
-  // The whole board, plus the edges pieces stay inside of, clear of the header and any notch or home bar
+  // The board, minus the header and whatever notch your phone has
   let view = { w: 1, h: 1, top: 0, left: 0, right: 1, bottom: 1 }
   const safeArea = document.createElement("div")
   safeArea.className = "safe-area"
   document.body.append(safeArea)
   let grab = null
   let lastTap = null
-  // Last mouse position, so keys act on whatever piece is under the cursor
+  // So keys work on whatever is under the cursor
   let mouse = null
   let solved = false
   let startedAt = null
   let timerId = null
   let wheelAcc = 0
   let checkId = null
-  // Bumped each round, so a celebration still animating stops when a new round starts
+  // Goes up each round, so an old celebration knows to stop
   let celebration = 0
   let stars = null
-  // Where the solved square came to rest, so a resize can keep it centred
+  // Where the square landed, for resizing
   let landed = null
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
   const defs = svg.querySelector("defs")
@@ -307,7 +303,7 @@ function start() {
     wrap.classList.add("piece")
     wrap.dataset.index = index
     const points = local.map((p) => p.join(",")).join(" ")
-    // Stacked copies with widening edges fake a blur, a real SVG blur filter stutters on slower phones
+    // Fake blur from stacked copies, since a real SVG blur runs like crap on phones
     const shadow = document.createElementNS(NS, "g")
     shadow.classList.add("shadow")
     for (let i = 0; i < 3; i++) {
@@ -317,8 +313,7 @@ function start() {
     }
     const body = document.createElementNS(NS, "g")
     body.classList.add("body")
-    // One plain image clipped to the piece, a tiled pattern costs far more to repaint, mostly on iOS
-    // In the piece's own space, so the grain turns and flips along with it
+    // One image clipped to the piece. Patterns are painfully slow to repaint, looking at you iOS
     const clip = document.createElementNS(NS, "clipPath")
     clip.id = `piece-${index}`
     const outline = document.createElementNS(NS, "polygon")
@@ -356,8 +351,7 @@ function start() {
   }
 
   function render(piece) {
-    // A CSS transform rather than the attribute, so the browser moves the piece's own layer instead of repainting the board
-    // Centred under the piece, so its edges are just as easy to see on every side
+    // CSS transform, not the attribute, or it repaints the whole goddamn board on every move
     const place = `translate(${piece.x}px, ${piece.y}px) scale(${piece.squash}, 1) rotate(${piece.angle}deg) scale(${piece.flip}, 1)`
     piece.body.style.transform = place
     piece.shadow.style.transform = place
@@ -389,7 +383,7 @@ function start() {
     scale = (Math.min(w - left - right, h - header - bottom) * SQUARE_FILL) / 4
     view = { w: w / scale, h: h / scale, top: header / scale, left: left / scale, right: (w - right) / scale, bottom: (h - bottom) / scale }
     svg.setAttribute("viewBox", `0 0 ${view.w} ${view.h}`)
-    // Clamping would pull a solved square apart
+    // Clamping would rip a solved square apart
     if (!solved) pieces.forEach((p) => { clamp(p); render(p) })
     if (landed) {
       const centre = middle()
@@ -399,19 +393,19 @@ function start() {
     }
   }
 
-  // Middle of the screen, nudged up off the win card in the corner if they'd meet, and never under the header
+  // Middle of the screen, unless the win card is in the way
   function middle() {
     const cx = (view.left + view.right) / 2
     let cy = view.bottom / 2
     const card = winEl.getBoundingClientRect()
-    // Measured while still hidden, when it sits a little lower, hence the extra room
+    // Measured while hidden, it sits a bit lower then, hence the extra
     if (card.right / scale > cx - 2.1) cy = Math.min(cy, (card.top - 16) / scale - 2.1)
     return { cx, cy: Math.max(cy, view.top + 2.1), angle: 0 }
   }
 
-  // Grain at any angle, not just the steps pieces turn in, so lining it up across pieces gives nothing away
+  // Any angle, so you can't cheat by lining up the grain. Nice try
   function regrain(piece) {
-    // Nudged only as far as the image still covers the whole piece at any angle
+    // Only as far as the wood still covers the piece
     const room = Math.max(0, GRAIN.size / 2 - piece.reach - 0.05)
     const a = Math.random() * Math.PI * 2
     const d = Math.sqrt(Math.random()) * room
@@ -431,14 +425,13 @@ function start() {
 
   function shuffle() {
     clearCelebration()
-    // A solved round is over, so shuffling starts a new one
     if (solved) resetTimer()
     scramble(mirrors).forEach((state, i) => {
       pieces[i].angle = normalise(state.turn * ROTATE_STEP)
       pieces[i].flip = state.flip
     })
     pieces.forEach(regrain)
-    // Biggest first, so the small ones fill whatever space is left
+    // Biggest first, like packing a car
     const order = [...pieces].sort((a, b) => Math.abs(signedArea(b.local)) - Math.abs(signedArea(a.local)))
     const placed = []
     for (const piece of order) {
@@ -488,13 +481,13 @@ function start() {
   }
 
   function check() {
-    // Releasing the piece checks again
+    // Checked again when you let go
     if (solved || grab) return
     const polys = pieces.map(world)
     if (!evaluate(polys).solved || !aligned()) return
     const snap = snapTargets(polys)
-    // A one-sided piece laid upside down only leaves thin seams, too small for evaluate to catch
-    // Swapped look-alike pieces pass evaluate too, so the build has to match PIECES
+    // Upside down pieces leave gaps too thin to notice, and swapped lookalikes pass as well.
+    // So it has to match PIECES, took me a while to accept that
     if (!snap || pieces.some((p, i) => mirrors[i] === null && p.flip !== snap.mirror)) return
     solved = true
     clearInterval(timerId)
@@ -507,13 +500,13 @@ function start() {
     finish(snap, ++celebration)
   }
 
-  // Every edge runs straight or at 45 degrees, so a piece turned a step off can't be part of the square
+  // Everything is straight or 45 degrees, so one step off can't be right
   function aligned() {
     const base = pieces[0].angle
     return pieces.every((p) => (((Math.round(p.angle - base) % 45) + 45) % 45) === 0)
   }
 
-  // Resolves when done, or never if a new round started meanwhile
+  // Never resolves if a new round started, that's on purpose
   function tween(ms, run, frame) {
     return new Promise((resolve) => {
       const began = performance.now()
@@ -532,7 +525,6 @@ function start() {
     layer.setAttribute("transform", `translate(${cx} ${cy}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`)
   }
 
-  // Moves the square as one, part of the way from where it was built to where it lands
   function carry(start, from, to, turn, p) {
     const cx = from.cx + (to.cx - from.cx) * p
     const cy = from.cy + (to.cy - from.cy) * p
@@ -592,7 +584,7 @@ function start() {
   function celebrate({ cx, cy, angle }, run) {
     const deg = (angle * 180) / Math.PI
 
-    // Clipped so the shine only falls on the wood
+    // Shine on the wood only, not the floor
     const clip = document.createElementNS(NS, "clipPath")
     clip.id = "shine-clip"
     for (const piece of pieces) {
@@ -615,7 +607,7 @@ function start() {
     shine.appendChild(turned)
     layer.appendChild(shine)
 
-    // Springs back from its shrunk size, overshooting a little before it settles, while the shine sweeps over
+    // Bounces back a little too far, then settles
     tween(1100, run, (_, ms) => {
       const size = 1 - SHRINK * Math.exp(-ms / 180) * Math.cos(ms / 60)
       pose({ cx, cy }, size, size)
@@ -691,7 +683,7 @@ function start() {
       star.style.setProperty("--delay", `${after + Math.random() * period}ms`)
       star.style.setProperty("--colour", COLOURS[(i + 1) % COLOURS.length])
       place(star)
-      // Moves while hidden, so each twinkle shows up somewhere new
+      // Moves while it's hidden, sneaky
       star.addEventListener("animationiteration", () => place(star))
       stars.append(star)
     }
@@ -713,7 +705,7 @@ function start() {
   }
 
   function facingEdge(piece, skip) {
-    // Same winding everywhere, so edges that touch run opposite ways and the outward normal is on the same side
+    // Same winding for all, otherwise the normals point wherever the hell they want
     const mine = positive(world(piece))
     const others = pieces.filter((p) => p !== piece).map((p) => positive(world(p)))
     let best = null
@@ -731,7 +723,6 @@ function start() {
           const d = other[(j + 1) % other.length]
           const olen = Math.hypot(d[0] - c[0], d[1] - c[1])
           if (olen < 1e-6) continue
-          // Pieces only turn in steps, so facing edges are exactly opposite
           if (((d[0] - c[0]) * dir[0] + (d[1] - c[1]) * dir[1]) / olen > -0.999) continue
           const gap = (c[0] - a[0]) * out[0] + (c[1] - a[1]) * out[1]
           if (Math.abs(gap) > MAGNET.reach || (best && Math.abs(gap) >= Math.abs(best.gap))) continue
@@ -756,7 +747,7 @@ function start() {
     piece.x = x + dx
     piece.y = y + dy
     const second = facingEdge(piece, first.dir)
-    // Slides along the first edge so it stays flush, a 45 degree second edge would otherwise pull it off
+    // Slide along the first edge, or a 45 degree one yanks it right off again
     const along = second && second.gap / (first.dir[0] * second.out[0] + first.dir[1] * second.out[1])
     if (second && Math.abs(along) <= MAGNET.reach * 1.5) {
       dx += first.dir[0] * along
@@ -791,7 +782,7 @@ function start() {
     }
     const began = performance.now()
     const step = (now) => {
-      // Picked up again mid-slide
+      // Grabbed again mid-slide
       if (grab?.piece === piece) return
       const t = Math.min((now - began) / MAGNET.ms, 1)
       const ease = 1 - (1 - t) ** 3
@@ -808,8 +799,36 @@ function start() {
     layer.appendChild(piece.wrap)
   }
 
+  // Between the fingers when there are two
+  function gripPoint() {
+    const at = [...grab.pointers.values()]
+    return { x: at.reduce((sum, p) => sum + p.x, 0) / at.length, y: at.reduce((sum, p) => sum + p.y, 0) / at.length }
+  }
+
+  // Remembers which spot of the piece you grabbed, undoing everything render() does to it
+  function grip(at = gripPoint()) {
+    const { piece } = grab
+    const rad = (piece.angle * Math.PI) / 180
+    const dx = (at.x - piece.x) / (piece.squash || 1)
+    const dy = at.y - piece.y
+    grab.spot = [(dx * Math.cos(rad) + dy * Math.sin(rad)) * piece.flip, dy * Math.cos(rad) - dx * Math.sin(rad)]
+  }
+
+  // Keeps that spot under the cursor, or you end up poking the piece below instead
+  function follow(piece) {
+    if (grab?.piece !== piece) return
+    const at = gripPoint()
+    const rad = (piece.angle * Math.PI) / 180
+    const x = grab.spot[0] * piece.flip
+    const y = grab.spot[1]
+    piece.x = at.x - (x * Math.cos(rad) - y * Math.sin(rad)) * piece.squash
+    piece.y = at.y - (x * Math.sin(rad) + y * Math.cos(rad))
+    clamp(piece)
+  }
+
   function rotate(piece, degrees) {
     piece.angle = normalise(piece.angle + degrees)
+    follow(piece)
     render(piece)
     startTimer()
     checkSoon()
@@ -824,6 +843,7 @@ function start() {
       const t = Math.min((now - from) / 180, 1)
       piece.squash = Math.cos(t * Math.PI)
       if (t < 1) {
+        follow(piece)
         render(piece)
         requestAnimationFrame(step)
         return
@@ -832,6 +852,7 @@ function start() {
       piece.flip *= -1
       piece.angle = normalise(-piece.angle)
       piece.flipping = false
+      follow(piece)
       render(piece)
       check()
     }
@@ -850,12 +871,13 @@ function start() {
 
   svg.addEventListener("pointerdown", (e) => {
     if (solved || (e.pointerType === "mouse" && e.button !== 0)) return
-    // A second finger anywhere turns the drag into a twist
+    // Second finger anywhere = twist
     if (grab) {
       if (grab.pointers.size < 2) {
         grab.pointers.set(e.pointerId, toUnits(e))
         grab.moved = true
         grab.twist = 0
+        grip()
         svg.setPointerCapture(e.pointerId)
       }
       return
@@ -872,6 +894,7 @@ function start() {
       moved: false,
       twist: 0
     }
+    grip()
     svg.setPointerCapture(e.pointerId)
     raise(piece)
     lift(piece, true)
@@ -881,35 +904,32 @@ function start() {
   svg.addEventListener("pointermove", (e) => {
     if (!grab || !grab.pointers.has(e.pointerId)) return
     const before = [...grab.pointers.values()]
+    const from = gripPoint()
     grab.pointers.set(e.pointerId, toUnits(e))
     const after = [...grab.pointers.values()]
     if (!grab.moved && Math.hypot(e.clientX - grab.downX, e.clientY - grab.downY) > 6) grab.moved = true
 
     const piece = grab.piece
-    let from = before[0]
-    let to = after[0]
     if (after.length === 2) {
-      // Builds up so it turns in the same steps as the scroll wheel
+      // Builds up, so it steps like the scroll wheel
       const turn = Math.atan2(after[1].y - after[0].y, after[1].x - after[0].x) - Math.atan2(before[1].y - before[0].y, before[1].x - before[0].x)
       grab.twist += normalise((turn * 180) / Math.PI)
       const steps = Math.round(grab.twist / ROTATE_STEP)
       if (steps) {
         piece.angle = normalise(piece.angle + steps * ROTATE_STEP)
         grab.twist -= steps * ROTATE_STEP
+        // Fingers turn it around its middle, they can be miles away from the piece
+        grip(from)
       }
-      from = { x: (before[0].x + before[1].x) / 2, y: (before[0].y + before[1].y) / 2 }
-      to = { x: (after[0].x + after[1].x) / 2, y: (after[0].y + after[1].y) / 2 }
     }
-    piece.x += to.x - from.x
-    piece.y += to.y - from.y
-    clamp(piece)
+    follow(piece)
     render(piece)
   })
 
   function release(e) {
     if (!grab || !grab.pointers.has(e.pointerId)) return
     grab.pointers.delete(e.pointerId)
-    if (grab.pointers.size) return
+    if (grab.pointers.size) return grip()
 
     const { piece, moved, downAt } = grab
     const now = performance.now()
@@ -934,12 +954,12 @@ function start() {
   svg.addEventListener("pointercancel", release)
   svg.addEventListener("contextmenu", (e) => e.preventDefault())
 
-  svg.addEventListener("wheel", (e) => {
-    const piece = pieceFrom(e.target) ?? grab?.piece
+  document.addEventListener("wheel", (e) => {
+    const piece = grab?.piece ?? pieceFrom(e.target)
     if (!piece || solved) return
     e.preventDefault()
     const delta = e.deltaY || e.deltaX
-    // Mouse wheels turn a step per notch, trackpads build up to one
+    // Mice scroll in notches, trackpads scroll in vibes
     if (e.deltaMode !== 0 || Math.abs(delta) >= 50) {
       wheelAcc = 0
       rotate(piece, Math.sign(delta) * ROTATE_STEP)
@@ -958,7 +978,7 @@ function start() {
 
   document.addEventListener("keydown", (e) => {
     if (solved || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return
-    // Looked up on the spot, pieces may have moved under a still cursor
+    // Pieces may have moved under a cursor that didn't
     const piece = grab?.piece ?? (mouse && pieceFrom(document.elementFromPoint(mouse.x, mouse.y)))
     if (!piece) return
     const key = e.key.toLowerCase()
@@ -970,12 +990,12 @@ function start() {
   const resetDialog = document.getElementById("reset-dialog")
   document.getElementById("help").addEventListener("click", () => helpDialog.showModal())
   timerEl.addEventListener("click", () => {
-    // Escape and backdrop clicks keep the last answer, so it's cleared first
+    // Escape keeps the last answer for some reason, so clear it
     resetDialog.returnValue = ""
     resetDialog.showModal()
   })
   for (const dialog of [helpDialog, resetDialog]) {
-    // Backdrop clicks land on the dialog itself
+    // Clicking the backdrop counts as clicking the dialog. Sure, why not
     dialog.addEventListener("click", (e) => {
       const r = dialog.getBoundingClientRect()
       const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom

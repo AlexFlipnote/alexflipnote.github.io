@@ -1,4 +1,4 @@
-// Where Alex is, the clocks follow this
+// Where I live, the clocks follow this
 const TIME_ZONE = "Europe/Oslo"
 
 const clockFormat = new Intl.DateTimeFormat("en-GB", {
@@ -18,7 +18,6 @@ function yearsSince() {
   })
 }
 
-/** Colour swatches copy their HEX when clicked. */
 function swatches() {
   document.querySelectorAll("[data-copy]").forEach((button) => {
     const label = button.querySelector(".hex")
@@ -34,20 +33,18 @@ function swatches() {
   })
 }
 
-/** The phone's menu, opened by the hamburger. */
 function navbar() {
   const nav = document.querySelector(".navbar")
   if (!nav) return
   const hamburger = nav.querySelector(".navbar-hamburger")
 
-  /** @param {boolean} opened */
   const setOpened = (opened) => {
     nav.classList.toggle("opened", opened)
     hamburger.setAttribute("aria-expanded", opened)
   }
 
   hamburger.addEventListener("click", () => setOpened(!nav.classList.contains("opened")))
-  // The backdrop covers the page while the menu is open, so a tap next to it only closes it
+  // Tapping outside the menu only closes it
   nav.querySelector(".navbar-backdrop").addEventListener("click", () => setOpened(false))
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") setOpened(false)
