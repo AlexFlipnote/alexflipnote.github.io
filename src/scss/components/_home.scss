@@ -1,0 +1,25 @@
+.intro {
+  align-items: center;
+  display: flex;
+  gap: 1.25rem;
+
+  // Not opacity, that fades the flag too
+  .now {
+    color: color-mix(in srgb, var(--text) 70%, transparent);
+    margin: .25em 0 0;
+  }
+
+  .flag {
+    height: 1.4em;
+    vertical-align: middle;
+    width: 1.4em;
+  }
+}
+
+.avatar {
+  border-radius: 50%;
+  display: block;
+  flex-shrink: 0;
+  height: 6rem;
+  width: 6rem;
+}

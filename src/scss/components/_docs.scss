@@ -1,0 +1,26 @@
+@use "../mixins" as *;
+
+.doc {
+  align-items: center;
+  flex-direction: row;
+  gap: 1em;
+  justify-content: space-between;
+  position: relative;
+
+  @include phone { align-items: flex-start; flex-direction: column; gap: .25em; }
+
+  + .doc { margin-top: .75em; }
+
+  .label {
+    margin: .2em 0 .2em 6px;
+
+    @include phone { margin: .2em 6px .2em 0; }
+  }
+}
+
+.doc-labels {
+  flex-shrink: 0;
+  text-align: right;
+
+  @include phone { text-align: left; }
+}

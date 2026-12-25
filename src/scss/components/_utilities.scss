@@ -1,0 +1,54 @@
+@use "../mixins" as *;
+
+.bold { font-weight: bold; }
+.italic { font-style: italic; }
+.monospace { font-family: monospace; }
+.text-center { text-align: center; }
+.no-margin { margin: 0; }
+
+.container {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 1100px;
+  padding: 1.5em 2em 0;
+  position: relative;
+  width: 100%;
+
+  @include phone { padding: .5em 1em 0; }
+}
+
+.box-container {
+  box-sizing: border-box;
+  margin-bottom: 2.5em;
+  padding: 1em;
+  position: relative;
+
+  &.message { margin-bottom: 0; padding: .5em; }
+}
+
+.label {
+  background-color: var(--raised);
+  border-radius: .25em;
+  color: var(--text);
+  display: inline-block;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin-left: 6px;
+  padding: .2em .6em .3em;
+  vertical-align: middle;
+}
+
+// Colours, after the label so they can recolour it
+.primary-bg { background-color: var(--surface); }
+.secondary-bg { background-color: var(--raised); }
+.blue-raspberry-bg { background-color: $blue-raspberry; }
+.emerald-bg { background-color: $emerald; }
+.peter-river-bg { background-color: #3498db; }
+.black-text { color: #000; }
+.white-text { color: #fff; }
+.alizarin-text { color: #e74c3c; }
+.blue-raspberry-text { color: $blue-raspberry; }
+.discord-text { color: #7289da; }
+.emerald-text { color: $emerald; }
+.sun-flower-text { color: #f1c40f; }

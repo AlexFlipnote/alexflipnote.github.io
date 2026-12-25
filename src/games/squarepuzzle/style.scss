@@ -1,3 +1,5 @@
+@use "../shared/style";
+
 body {
   --ink: #f1e6cf;
   --panel: #35251b;
@@ -8,7 +10,7 @@ body {
   background: radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(15, 8, 4, .5) 100%), #443023 url("/games/squarepuzzle/table.webp") 0 0 / 256px;
 }
 
-button.timer {
+.timer {
   font-variant-numeric: tabular-nums;
 
   &.solved,

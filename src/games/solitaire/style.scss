@@ -1,3 +1,5 @@
+@use "../shared/style";
+
 body {
   --ink: #f3f8e8;
   --panel: #1d5226;
@@ -18,7 +20,7 @@ body {
   touch-action: none;
 }
 
-button.skip {
+.skip {
   bottom: calc(1.25rem + env(safe-area-inset-bottom));
   position: fixed;
   right: calc(1.25rem + env(safe-area-inset-right));
@@ -36,7 +38,7 @@ button.skip {
     position: fixed;
     right: 0;
 
-    button.button {
+    .button {
       flex: 1 1 auto;
       min-height: 2.6rem;
       padding: .3rem .4rem;
@@ -49,7 +51,7 @@ button.skip {
   }
 
   .toast,
-  button.skip { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .skip { bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
@@ -238,7 +240,7 @@ button.skip {
 
   @media (max-width: 480px) { grid-template-columns: repeat(4, 1fr); }
 
-  label { cursor: pointer; margin: 0; }
+  label { cursor: pointer; }
   input { opacity: 0; position: absolute; }
 
   span {

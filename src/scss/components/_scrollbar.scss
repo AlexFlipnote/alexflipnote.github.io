@@ -1,0 +1,16 @@
+// Firefox gets scrollbar-color, everyone else ::-webkit-scrollbar. Two ways to colour a damn scrollbar
+@supports not selector(::-webkit-scrollbar) {
+  :root { scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+}
+
+::-webkit-scrollbar { width: .75rem; }
+
+::-webkit-scrollbar-track { background-color: var(--scrollbar-track); }
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border: .2rem solid var(--scrollbar-track);
+  border-radius: 1rem;
+
+  &:hover { background-color: var(--scrollbar-thumb-hover); }
+}

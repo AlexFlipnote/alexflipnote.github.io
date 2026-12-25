@@ -1,0 +1,81 @@
+@use "../mixins" as *;
+
+// Don't hide headings behind the navbar
+html:has(body.page) {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--navbar-height) + 1rem);
+  scrollbar-gutter: stable;
+}
+
+body.page {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.page-content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+
+  > main { flex: 1; width: 100%; }
+}
+
+// On desktop .page-content scrolls instead of the window, so the scrollbar starts below the navbar.
+// Phones keep the normal scroll, or their address bar never hides
+@media (hover: hover) and (pointer: fine) {
+  // Otherwise there's an empty strip next to the navbar
+  html:has(body.page) { scrollbar-gutter: auto; }
+
+  body.page {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .page-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-top: var(--navbar-height);
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--navbar-height) + 1rem);
+    scrollbar-gutter: stable;
+  }
+
+  .page-content::-webkit-scrollbar-track { margin-top: var(--navbar-height); }
+}
+
+.title {
+  font-size: 3em;
+  margin: 0;
+
+  @include phone { font-size: 2em; }
+}
+
+.subtitle {
+  font-size: 1.5em;
+  margin: 2em 0 .75em;
+}
+
+.subtitle .label, .title .label { font-size: 14px; }
+
+.lede {
+  font-size: 18px;
+  margin: .5em 0 1.5em;
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+}
+
+.crumb {
+  margin: 0 0 .5em;
+  opacity: .6;
+
+  a:not([class]) { color: inherit; }
+}

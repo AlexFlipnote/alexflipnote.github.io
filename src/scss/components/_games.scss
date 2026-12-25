@@ -1,0 +1,64 @@
+.games {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  margin-top: 1.5rem;
+}
+
+.game {
+  background: var(--panel);
+  border-radius: 8px;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--panel) 60%, #000);
+  display: flex;
+  overflow: hidden;
+  position: relative;
+
+  &:has(a:focus-visible) { outline: 3px solid var(--text); outline-offset: 3px; }
+}
+
+.game-cover {
+  align-items: center;
+  background: rgba(0, 0, 0, .2);
+  display: flex;
+  flex: 0 0 6rem;
+  justify-content: center;
+
+  img {
+    height: 4rem;
+    width: 4rem;
+  }
+}
+
+.game-about {
+  padding: .75rem 1rem;
+
+  p { font-size: .9rem; line-height: 1.4; margin: .2rem 0 0; opacity: .85; }
+}
+
+.game-title {
+  font-size: 1.1rem;
+  margin: 0;
+
+  a { color: inherit; outline: none; text-decoration: none; }
+  // The whole card is the link. Yes, the text too, I checked. Twice
+  a::after { content: ""; inset: 0; position: absolute; z-index: 1; }
+}
+
+// No transition on purpose, 8-bit things just jump
+@media (hover: hover) {
+  .game:hover {
+    transform: translateY(-.15rem);
+
+    img { transform: translateY(-4px); }
+  }
+}
+
+.game-solitaire .game-cover {
+  background: #2c7a35 url("/games/solitaire/grass.webp") 0 0 / 256px;
+  image-rendering: pixelated;
+}
+
+.game-squarepuzzle .game-cover {
+  background: #443023 url("/games/squarepuzzle/table.webp") 0 0 / 256px;
+  image-rendering: pixelated;
+}

@@ -1,0 +1,28 @@
+@use "../mixins" as *;
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--text);
+  height: 100%;
+  margin: 0;
+}
+
+html { color-scheme: dark; }
+
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"; }
+
+a { color: $link; text-decoration: none; }
+
+:root {
+  --background: #181818;
+  --surface: #282828;
+  --raised: #303030;
+  --text: #fff;
+  --navbar-height: 4.5rem;
+  --scrollbar-track: var(--background);
+  --scrollbar-thumb: #3a3a3a;
+  --scrollbar-thumb-hover: #4a4a4a;
+
+  @include phone { --navbar-height: 3.5rem; }
+}

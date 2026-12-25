@@ -1,0 +1,68 @@
+.swatch-info {
+  padding: 1em 1.5em;
+
+  h3 { margin: 0 0 .25em; }
+  p { margin: 0; }
+}
+
+.swatch-colour {
+  border: 0;
+  cursor: copy;
+  font: inherit;
+  height: 100%;
+  min-height: 160px;
+  position: relative;
+  width: 100%;
+
+  .name, .hex {
+    font-size: 20px;
+    font-weight: bold;
+    position: absolute;
+  }
+
+  .name { left: .5em; top: .25em; }
+  .hex { bottom: .5em; right: .5em; }
+}
+
+.image-preview {
+  $checker: linear-gradient(45deg, var(--raised) 25%, transparent 0 75%, var(--raised) 0);
+
+  align-items: center;
+  aspect-ratio: var(--ratio, 1);
+  background-color: var(--surface);
+  background-image: $checker, $checker;
+  background-position: 0 0, 10px 10px;
+  background-size: 20px 20px;
+  border: 3px solid var(--raised);
+  border-radius: 5px;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 1em .5em;
+  position: relative;
+
+  img {
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
+  .image-text {
+    font-weight: bold;
+    left: .5em;
+    position: absolute;
+    top: .4em;
+  }
+
+  .image-links {
+    bottom: .5em;
+    position: absolute;
+    right: .5em;
+  }
+}
+
+.sheet {
+  border-radius: 5px;
+  display: block;
+  width: 100%;
+}

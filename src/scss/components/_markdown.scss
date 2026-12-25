@@ -1,0 +1,131 @@
+@use "../mixins" as *;
+
+// A sheet of paper with a folded corner
+.paper-container {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+
+  @include phone { display: block; }
+}
+
+.paper {
+  background: linear-gradient(225deg, transparent 26px, var(--surface) 0);
+  border-radius: 2px;
+  box-sizing: border-box;
+  margin: 1em .75em 80px;
+  max-width: 1124px;
+  min-height: 500px;
+  padding: 48px 56px;
+  position: relative;
+
+  @media (max-width: 1012px) { width: 85%; }
+  @media (max-width: 750px) { padding: 32px 24px; }
+  @include phone { background: var(--surface); width: auto; }
+
+  &::before {
+    border-color: var(--raised) transparent;
+    border-style: solid;
+    border-width: 0 36.5px 36.5px 0;
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+
+    @include phone { display: none; }
+  }
+}
+
+.markdown-jekyll {
+  $code: SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace;
+
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+
+  > :last-child { margin-bottom: 0; }
+
+  * { box-sizing: border-box; }
+  a:hover { text-decoration: underline; }
+  strong { font-weight: 600; }
+
+  h1, h2, h3, h4 { font-weight: 600; line-height: 1.25; margin: 24px 0 16px; }
+  h1, h2 { border-bottom: 1px solid var(--raised); padding-bottom: .3em; }
+  h1 { font-size: 2em; margin: .67em 0; }
+  h2 { font-size: 1.5em; }
+  h3 { font-size: 1.25em; }
+  h4 { font-size: 1em; }
+
+  p, blockquote, ul, ol, table, pre { margin: 0 0 16px; }
+  ul, ol { padding-left: 2em; }
+  li + li { margin-top: .25em; }
+  li > ul, li > ol { margin-bottom: 0; }
+
+  hr {
+    background-color: var(--raised);
+    border: 0;
+    height: calc(.25em + 1px);
+    margin: 24px 0;
+  }
+
+  blockquote {
+    border-left: .25em solid #7f8c8d;
+    opacity: .8;
+    padding: 0 1em;
+
+    > :last-child { margin-bottom: 0; }
+  }
+
+  img { background-color: #fff; box-sizing: content-box; max-width: 100%; }
+
+  code {
+    background-color: var(--raised);
+    border-radius: 3px;
+    font-family: $code;
+    font-size: 85%;
+    padding: .2em .4em;
+  }
+
+  pre {
+    background-color: var(--raised);
+    border-radius: 3px;
+    font-family: $code;
+    font-size: 85%;
+    line-height: 1.45;
+    overflow: auto;
+    overflow-wrap: normal;
+    padding: 16px;
+
+    code { background: none; font-size: 100%; padding: 0; }
+  }
+
+  table { border-collapse: collapse; display: block; overflow: auto; }
+  th, td { border: 1px solid var(--raised); padding: 6px 13px; }
+
+  .heading-link {
+    color: inherit;
+    text-underline-offset: .15em;
+  }
+
+  .doc-head h1 {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .doc-head p { margin: .25em 0 0; opacity: .7; }
+}
+
+.doc-split {
+  position: relative;
+
+  .doc-labels {
+    position: absolute;
+    text-align: center;
+    top: -.6em;
+    width: 100%;
+
+    @include phone { position: relative; top: 0; }
+  }
+}

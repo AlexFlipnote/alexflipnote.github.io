@@ -1,0 +1,29 @@
+@use "sass:math";
+
+// Grid, out of twelve
+@mixin columns($count) {
+  $part: math.div($count, 12);
+  width: calc(#{$part * 100%} - #{1 - $part} * var(--gap));
+}
+
+.flex-grid {
+  --gap: 1rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+
+  > [class*="col-"] { box-sizing: border-box; flex: none; width: 100%; }
+
+  @media (min-width: 551px) {
+    > .col-xs-4 { @include columns(4); }
+    > .col-xs-6,
+    > .col-sm-6 { @include columns(6); }
+    > .col-xs-8 { @include columns(8); }
+  }
+
+  @media (min-width: 751px) {
+    > .col-md-3 { @include columns(3); }
+    > .col-md-4 { @include columns(4); }
+  }
+}

@@ -1,0 +1,25 @@
+$blue-raspberry: #14bae4;
+$emerald: #2ecc71;
+$link: #1eaedb;
+$radius: .375rem;
+
+$ease: cubic-bezier(.16, 1, .3, 1);
+
+$phone: 550px;
+
+@mixin phone {
+  @media (max-width: $phone) { @content; }
+}
+
+// Hover gets stuck on touch screens
+@mixin hover {
+  @media (hover: hover) {
+    &:hover { @content; }
+  }
+}
+
+@mixin glass($alpha, $blur) {
+  background-color: color-mix(in srgb, var(--surface) $alpha, transparent);
+  -webkit-backdrop-filter: blur($blur);
+  backdrop-filter: blur($blur);
+}

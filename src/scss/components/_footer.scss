@@ -1,0 +1,27 @@
+@use "../mixins" as *;
+
+.footer {
+  color: color-mix(in srgb, var(--text) 52%, transparent);
+  font-size: .75rem;
+  margin-top: 3em;
+  padding: 1.5rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  text-align: center;
+  text-wrap: balance;
+
+  p { margin: 0; }
+  .links a, .links span { margin: 0 .5em; }
+
+  a {
+    color: color-mix(in srgb, var(--text) 75%, transparent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: .2em;
+    transition: color .2s, text-decoration-color .2s;
+    white-space: nowrap;
+
+    @include hover {
+      color: $blue-raspberry;
+      text-decoration-color: currentColor;
+    }
+  }
+}

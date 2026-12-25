@@ -1,0 +1,28 @@
+.fullscreen { height: 100%; }
+
+.center-object {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.lost-title { font-size: 3em; }
+.cursor { animation: blink 1s step-end infinite; }
+
+.notfound-container {
+  margin-top: 1rem;
+
+  .notfound-btn {
+    padding: .5em 1em;
+    transition: opacity ease-in-out .25s;
+
+    &:hover { opacity: .5; }
+  }
+}
+
+@keyframes blink { 50% { opacity: 0; } }

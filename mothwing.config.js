@@ -3,7 +3,7 @@ import writeApps from "./src/helpers/apps.js"
 
 export default defineConfig({
   domain: "alexflipnote.dev",
-  exclude: ["docs", "helpers"],
+  exclude: ["docs", "helpers", "scss"],
   redirects: {
     "/docs/getting_started_with_scss/": "/docs/",
     "/playground/": "/games/",
@@ -15,9 +15,8 @@ export default defineConfig({
     "/playground/squarepuzzle/": "/games/squarepuzzle/"
   },
   sass: {
-    "static/css/custom.scss": "static/css/custom.css",
-    "static/css/games.scss": "static/css/games.css",
-    "games/shared/style.scss": "games/shared/style.css",
+    "scss/index.scss": "static/css/index.css",
+    "scss/games.scss": "static/css/games.css",
     "games/solitaire/style.scss": "games/solitaire/style.css",
     "games/squarepuzzle/style.scss": "games/squarepuzzle/style.css"
   },

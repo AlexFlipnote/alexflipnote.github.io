@@ -1,0 +1,65 @@
+@use "../mixins" as *;
+
+.tile {
+  border: 1px solid var(--raised);
+  border-radius: $radius;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  transition: filter 200ms ease, transform 200ms ease;
+
+  .flex-grid & { height: 100%; }
+
+  p { margin: .35em 0 0; }
+  .tile-head { align-items: center; display: flex; gap: .5em; }
+  .tile-logo { border-radius: 25%; flex-shrink: 0; height: 2em; width: 2em; }
+  .tile-title { font-weight: bold; }
+  .tile-title::after { content: ""; inset: 0; position: absolute; z-index: 1; }
+  .tile-desc { flex: 1; }
+  .tile-foot { font-size: 14px; opacity: .5; overflow-wrap: anywhere; }
+
+  &:hover {
+    filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, .6));
+    transform: translateY(-.25em);
+  }
+}
+
+.bot {
+  align-items: center;
+  border: 1px solid var(--raised);
+  border-radius: $radius;
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--bot-colour) 25%, transparent), transparent);
+
+  height: 100%;
+  transition: filter 200ms ease, transform 200ms ease;
+
+  @include phone { gap: 1rem; }
+
+  &:hover {
+    filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, .6));
+    transform: translateY(-.25em);
+  }
+}
+
+.bot-avatar {
+  border-radius: 50%;
+  flex-shrink: 0;
+  height: 5rem;
+  width: 5rem;
+
+  @include phone { height: 3.5rem; width: 3.5rem; }
+}
+
+.bot-info {
+  min-width: 0;
+
+  p { margin: .1em 0 0; }
+  .bot-name { font-size: 1.5em; line-height: 1.2; margin: 0; }
+  .bot-name a::after { content: ""; inset: 0; position: absolute; z-index: 1; }
+  .bot-intro { opacity: .8; }
+  .bot-foot { font-size: 14px; opacity: .5; overflow-wrap: anywhere; }
+}

@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <x-html src="partials/games-head.html"/>
+    <x-html src="partials/head-games.html"/>
     <link rel="icon" type="image/png" href="/games/solitaire/logo.png?v=1">
     <link rel="apple-touch-icon" href="/games/solitaire/icon-apple-180.png">
     <link rel="manifest" href="/games/solitaire/app.webmanifest">
     <meta name="theme-color" content="#1d5226">
     <x-seo title="Solitaire" description="Classic Klondike on the grass, with a pixel deck of my own characters. Draw three or draw one." image="/games/solitaire/icon-maskable-512.png" image-size="512x512" image-alt="The Solitaire logo, a pixel ace of hearts"/>
-    <x-css src="/games/solitaire/style.css"/>
+    <style>body { background: #2c7a35; }</style>
   </head>
-  <body class="dark-theme github">
+  <body>
+    <!-- Down here on purpose, in the head it keeps the screen black until it's loaded -->
+    <x-css src="/games/solitaire/style.css"/>
     <header class="bar">
       <h1 class="bar-title" data-i18n="title">Solitaire</h1>
       <div class="actions">

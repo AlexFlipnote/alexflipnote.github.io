@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <x-html src="partials/games-head.html"/>
+    <x-html src="partials/head-games.html"/>
     <link rel="icon" type="image/svg+xml" href="/games/squarepuzzle/logo.svg">
     <link rel="apple-touch-icon" href="/games/squarepuzzle/icon-apple-180.png">
     <link rel="manifest" href="/games/squarepuzzle/app.webmanifest">
     <meta name="theme-color" content="#35251b">
     <x-seo title="Square Puzzle" description="Six wooden pieces, one square. Rotate, flip and fit all of them together without any gaps." image="/games/squarepuzzle/icon-maskable-512.png" image-size="512x512" image-alt="The Square Puzzle logo, four wooden pieces"/>
-    <x-css src="/games/squarepuzzle/style.css"/>
+    <style>body { background: #443023; }</style>
   </head>
-  <body class="dark-theme github">
+  <body>
+    <!-- Down here on purpose, in the head it keeps the screen black until it's loaded -->
+    <x-css src="/games/squarepuzzle/style.css"/>
     <header class="bar">
       <h1 class="bar-title" data-i18n="title">Square Puzzle</h1>
       <div class="actions">
