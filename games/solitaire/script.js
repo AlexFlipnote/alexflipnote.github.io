@@ -366,6 +366,35 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   render()
 }
 
+// Undo until it can be won again
+async function goBack() {
+  const playing = game
+  busy = true
+  let to = -1
+  for (let i = undos.length - 1; i >= 0; i--) {
+    const winnable = await inBites(searchWin(copy(undos[i]), EARLY_LIMIT), () => game === playing)
+    if (game !== playing) return
+    if (winnable) {
+      to = i
+      break
+    }
+    // Not sure about this one, but it's better than nothing if none of the others work out
+    if (winnable === undefined && to < 0) to = i
+  }
+  busy = false
+  if (to >= 0) {
+    moves += undos.length - to
+    game = undos[to]
+    undos.length = to
+    selected = null
+    toldStuck = false
+    undone = false
+    save()
+    say(t("undone"))
+  }
+  render()
+}
+
 function sendAway(pile, index) {
   if (!canLift(game, pile, index)) return false
   const up = foundationFor(game, pile, index)
@@ -873,6 +902,7 @@ $("stuck-dialog").addEventListener("close", () => {
   const { returnValue } = $("stuck-dialog")
   $("stuck-dialog").returnValue = ""
   render()
+  if (returnValue === "back") goBack()
   if (returnValue === "new") start()
   if (returnValue === "same") start(firstDeck)
 })
