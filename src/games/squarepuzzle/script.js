@@ -799,8 +799,36 @@ function start() {
     layer.appendChild(piece.wrap)
   }
 
+  // Between the fingers when there are two
+  function gripPoint() {
+    const at = [...grab.pointers.values()]
+    return { x: at.reduce((sum, p) => sum + p.x, 0) / at.length, y: at.reduce((sum, p) => sum + p.y, 0) / at.length }
+  }
+
+  // Remembers which spot of the piece you grabbed, undoing everything render() does to it
+  function grip(at = gripPoint()) {
+    const { piece } = grab
+    const rad = (piece.angle * Math.PI) / 180
+    const dx = (at.x - piece.x) / (piece.squash || 1)
+    const dy = at.y - piece.y
+    grab.spot = [(dx * Math.cos(rad) + dy * Math.sin(rad)) * piece.flip, dy * Math.cos(rad) - dx * Math.sin(rad)]
+  }
+
+  // Keeps that spot under the cursor, or you end up poking the piece below instead
+  function follow(piece) {
+    if (grab?.piece !== piece) return
+    const at = gripPoint()
+    const rad = (piece.angle * Math.PI) / 180
+    const x = grab.spot[0] * piece.flip
+    const y = grab.spot[1]
+    piece.x = at.x - (x * Math.cos(rad) - y * Math.sin(rad)) * piece.squash
+    piece.y = at.y - (x * Math.sin(rad) + y * Math.cos(rad))
+    clamp(piece)
+  }
+
   function rotate(piece, degrees) {
     piece.angle = normalise(piece.angle + degrees)
+    follow(piece)
     render(piece)
     startTimer()
     checkSoon()
@@ -815,6 +843,7 @@ function start() {
       const t = Math.min((now - from) / 180, 1)
       piece.squash = Math.cos(t * Math.PI)
       if (t < 1) {
+        follow(piece)
         render(piece)
         requestAnimationFrame(step)
         return
@@ -823,6 +852,7 @@ function start() {
       piece.flip *= -1
       piece.angle = normalise(-piece.angle)
       piece.flipping = false
+      follow(piece)
       render(piece)
       check()
     }
@@ -847,6 +877,7 @@ function start() {
         grab.pointers.set(e.pointerId, toUnits(e))
         grab.moved = true
         grab.twist = 0
+        grip()
         svg.setPointerCapture(e.pointerId)
       }
       return
@@ -863,6 +894,7 @@ function start() {
       moved: false,
       twist: 0
     }
+    grip()
     svg.setPointerCapture(e.pointerId)
     raise(piece)
     lift(piece, true)
@@ -872,13 +904,12 @@ function start() {
   svg.addEventListener("pointermove", (e) => {
     if (!grab || !grab.pointers.has(e.pointerId)) return
     const before = [...grab.pointers.values()]
+    const from = gripPoint()
     grab.pointers.set(e.pointerId, toUnits(e))
     const after = [...grab.pointers.values()]
     if (!grab.moved && Math.hypot(e.clientX - grab.downX, e.clientY - grab.downY) > 6) grab.moved = true
 
     const piece = grab.piece
-    let from = before[0]
-    let to = after[0]
     if (after.length === 2) {
       // Builds up, so it steps like the scroll wheel
       const turn = Math.atan2(after[1].y - after[0].y, after[1].x - after[0].x) - Math.atan2(before[1].y - before[0].y, before[1].x - before[0].x)
@@ -887,20 +918,18 @@ function start() {
       if (steps) {
         piece.angle = normalise(piece.angle + steps * ROTATE_STEP)
         grab.twist -= steps * ROTATE_STEP
+        // Fingers turn it around its middle, they can be miles away from the piece
+        grip(from)
       }
-      from = { x: (before[0].x + before[1].x) / 2, y: (before[0].y + before[1].y) / 2 }
-      to = { x: (after[0].x + after[1].x) / 2, y: (after[0].y + after[1].y) / 2 }
     }
-    piece.x += to.x - from.x
-    piece.y += to.y - from.y
-    clamp(piece)
+    follow(piece)
     render(piece)
   })
 
   function release(e) {
     if (!grab || !grab.pointers.has(e.pointerId)) return
     grab.pointers.delete(e.pointerId)
-    if (grab.pointers.size) return
+    if (grab.pointers.size) return grip()
 
     const { piece, moved, downAt } = grab
     const now = performance.now()
@@ -925,8 +954,8 @@ function start() {
   svg.addEventListener("pointercancel", release)
   svg.addEventListener("contextmenu", (e) => e.preventDefault())
 
-  svg.addEventListener("wheel", (e) => {
-    const piece = pieceFrom(e.target) ?? grab?.piece
+  document.addEventListener("wheel", (e) => {
+    const piece = grab?.piece ?? pieceFrom(e.target)
     if (!piece || solved) return
     e.preventDefault()
     const delta = e.deltaY || e.deltaX
