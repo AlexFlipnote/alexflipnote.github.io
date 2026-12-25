@@ -4,6 +4,7 @@ export default defineConfig({
   domain: "alexflipnote.dev",
   exclude: ["docs", "helpers"],
   redirects: {
+    "/docs/getting_started_with_scss/": "/docs/",
     "/playground/": "/games/",
     "/playground/alexspin/": "/games/",
     "/playground/ffxiv_timer/": "https://ffxiv.watch/",
