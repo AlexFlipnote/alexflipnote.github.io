@@ -125,7 +125,7 @@ body {
   display: flex;
   padding: 0 .45rem;
 
-  img { display: block; height: 1.6rem; width: 1.6rem; }
+  img { display: block; height: 20px; width: 28px; }
 }
 
 .language-menu {
@@ -161,7 +161,7 @@ body {
     &[aria-checked="true"] { background: var(--panel-deep); font-weight: bold; }
   }
 
-  img { display: block; height: 1.375rem; width: 1.375rem; }
+  img { display: block; height: 20px; width: 28px; }
 }
 
 @media (max-width: 700px) {
@@ -195,6 +195,32 @@ body {
   }
   .button { min-height: 1.9rem; }
 }
+
+// Down here so it wins over the .bar padding above
+.button.icon-button {
+  display: grid;
+  padding: 0 .35rem;
+  place-items: center;
+
+  // Masks, so they get the colour of the text
+  &::before {
+    background: currentColor;
+    content: "";
+    height: 22px;
+    mask: var(--icon) center / auto no-repeat;
+    width: 22px;
+
+    // High contrast mode would paint them the same as the button
+    @media (forced-colors: active) {
+      background: ButtonText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+.icon-help { --icon: url("/games/shared/icons/help.svg"); }
+.icon-settings { --icon: url("/games/shared/icons/settings.svg"); }
+.icon-close { --icon: url("/games/shared/icons/close.svg"); }
 
 .update {
   align-items: center;

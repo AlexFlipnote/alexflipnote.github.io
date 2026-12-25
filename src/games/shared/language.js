@@ -27,7 +27,11 @@ function setupLanguage(languages, key, changed = () => {}) {
     document.documentElement.lang = words.lang
     document.title = document.title.replace(/^.*?(?= - |$)/, words.title)
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = words[el.dataset.i18n] })
-    document.querySelectorAll("[data-i18n-label]").forEach((el) => el.setAttribute("aria-label", words[el.dataset.i18nLabel]))
+    document.querySelectorAll("[data-i18n-label]").forEach((el) => {
+      const label = words[el.dataset.i18nLabel]
+      el.setAttribute("aria-label", label)
+      if (el.title) el.title = label
+    })
     flag.src = flagSrc(code)
     menu.querySelectorAll("[role=menuitemradio]").forEach((item) => {
       item.setAttribute("aria-checked", String(item.dataset.code === code))
@@ -45,8 +49,8 @@ function setupLanguage(languages, key, changed = () => {}) {
     const img = document.createElement("img")
     img.src = flagSrc(code)
     img.alt = ""
-    img.width = 22
-    img.height = 22
+    img.width = 28
+    img.height = 20
     const name = document.createElement("span")
     name.textContent = words.name
     name.lang = words.lang

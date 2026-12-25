@@ -31,7 +31,7 @@ const manifest = ({ id, title, description, colour }) => ({
 function filesFor(out, id) {
   const html = fs.readFileSync(path.join(out, "games", id, "index.html"), "utf8")
   const linked = [...html.matchAll(/<(?:script|link)\s[^>]*?(?:src|href)="(\/[^"]+\.(?:js|css|png|svg)(?:\?[^"]*)?)"/g)].map((match) => match[1])
-  const art = [`games/${id}`, "games/shared/flags"].flatMap((folder) => fs.readdirSync(path.join(out, folder))
+  const art = [`games/${id}`, "games/shared/flags", "games/shared/icons"].flatMap((folder) => fs.readdirSync(path.join(out, folder))
     .filter((file) => /\.(webp|png|svg)$/.test(file))
     .map((file) => `/${folder}/${file}`))
 
