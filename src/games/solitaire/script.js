@@ -276,7 +276,11 @@ function save() {
   store(SAVE_KEY, isWon(game) ? null : { game, undos, moves, seconds, firstDeck })
 }
 
-const statsFor = (draw) => (stats[draw] ??= { played: 0, won: 0, best: null })
+// Another tab might've saved a better time since, so look again or we wipe it
+function statsFor(draw) {
+  Object.assign(stats, load(STATS_KEY, {}))
+  return (stats[draw] ??= { played: 0, won: 0, best: null })
+}
 
 // Anything in here is one undo
 function step(change) {
