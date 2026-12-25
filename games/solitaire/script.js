@@ -273,10 +273,14 @@ const elementAt = (pile, index) => (index >= 0 && game.piles[pile].length ? card
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
 
 function save() {
-  store(SAVE_KEY, isWon(game) ? null : { game, undos: undos.slice(-60), moves, seconds, firstDeck })
+  store(SAVE_KEY, isWon(game) ? null : { game, undos, moves, seconds, firstDeck })
 }
 
-const statsFor = (draw) => (stats[draw] ??= { played: 0, won: 0, best: null })
+// Another tab might've saved a better time since, so look again or we wipe it
+function statsFor(draw) {
+  Object.assign(stats, load(STATS_KEY, {}))
+  return (stats[draw] ??= { played: 0, won: 0, best: null })
+}
 
 // Anything in here is one undo
 function step(change) {

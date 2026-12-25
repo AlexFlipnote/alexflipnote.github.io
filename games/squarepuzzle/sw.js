@@ -1,6 +1,6 @@
 const GAME = "squarepuzzle"
-const VERSION = "bf79347a"
-const FILES = ["/games/squarepuzzle/","/games/squarepuzzle/logo.svg","/games/squarepuzzle/style.css?v=34c32de1","/games/shared/offline.js?v=85280bc1","/games/shared/loading.js?v=edede0ae","/games/shared/language.js?v=f801ea98","/games/squarepuzzle/i18n.js?v=64ffbeeb","/games/squarepuzzle/script.js?v=257f818b","/games/squarepuzzle/table.webp","/games/squarepuzzle/wood.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg"]
+const VERSION = "f17acf23"
+const FILES = ["/games/squarepuzzle/","/games/squarepuzzle/logo.svg","/games/squarepuzzle/style.css?v=516a3848","/games/shared/offline.js?v=85280bc1","/games/shared/loading.js?v=edede0ae","/games/shared/language.js?v=c5f2a447","/games/squarepuzzle/i18n.js?v=64ffbeeb","/games/squarepuzzle/script.js?v=257f818b","/games/squarepuzzle/table.webp","/games/squarepuzzle/wood.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg","/games/shared/icons/close.svg","/games/shared/icons/help.svg","/games/shared/icons/settings.svg"]
 
 // apps.js puts GAME, VERSION and FILES on top
 const PREFIX = `${GAME}-`

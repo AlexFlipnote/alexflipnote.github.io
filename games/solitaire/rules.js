@@ -139,6 +139,17 @@ function findHint(state) {
     const index = s.piles[WASTE].length - 1
     if (index >= 0 && [...FOUNDATIONS, ...COLUMNS].some((to) => canMove(s, WASTE, index, to))) return "draw"
   }
+
+  // Sometimes a card has to come back down from the top, but only bother if that flips something
+  for (const from of FOUNDATIONS) {
+    const index = state.piles[from].length - 1
+    for (const to of COLUMNS) {
+      if (!canMove(state, from, index, to)) continue
+      const after = copy(state)
+      move(after, from, index, to)
+      if (COLUMNS.some((c) => state.down[c - COLUMNS[0]] && canMove(after, c, state.down[c - COLUMNS[0]], to))) return [from, index, to]
+    }
+  }
 }
 
 // The board as the searches want it. Waste and stock are one long line, turned over up to at
