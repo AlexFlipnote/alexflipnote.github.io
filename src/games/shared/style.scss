@@ -254,6 +254,17 @@ body {
   dt { font-weight: bold; }
   dd { margin: 0; }
 
+  // Side by side is way too cramped on phones
+  @media (max-width: 480px) {
+    dl { gap: .15rem; grid-template-columns: 1fr; }
+
+    dd:not(:last-child) {
+      border-bottom: 1px solid var(--button);
+      margin-bottom: .4rem;
+      padding-bottom: .55rem;
+    }
+  }
+
   > form:not(#options) {
     display: flex;
     flex-wrap: wrap;
