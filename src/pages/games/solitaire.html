@@ -36,7 +36,7 @@
       </div>
     </header>
 
-    <main id="board" class="board" tabindex="0" role="application" data-i18n-label="board" aria-label="Solitaire board" aria-describedby="board-keys"></main>
+    <main id="board" class="board loading" tabindex="0" role="application" data-i18n-label="board" aria-label="Solitaire board" aria-describedby="board-keys"></main>
     <p id="board-keys" class="unseen" data-i18n="boardKeys">Arrow keys move between cards, Enter picks up and puts down, F sends a card to the top, D draws, U undoes and H gives a hint.</p>
     <p id="live" class="unseen" aria-live="polite"></p>
     <p id="toast" class="toast" role="status"></p>
@@ -151,6 +151,7 @@
     </dialog>
 
     <x-js src="/games/shared/offline.js"/>
+    <x-js src="/games/shared/loading.js"/>
     <x-js src="/games/shared/language.js"/>
     <x-js src="/games/solitaire/i18n.js"/>
     <x-js src="/games/solitaire/rules.js"/>

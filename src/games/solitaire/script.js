@@ -249,7 +249,7 @@ function render({ delay = () => 0 } = {}) {
 }
 
 function repaint() {
-  for (const c of cards) paint(c, isDown(game, c.pile, c.index))
+  game.piles.forEach((list, pile) => list.forEach((card, index) => paint(cards[card], isDown(game, pile, index))))
 }
 
 function drawRings() {
@@ -919,13 +919,18 @@ function resize() {
 
 measure()
 const saved = load(SAVE_KEY, null)
-if (saved?.game?.piles?.flat().length === 52) {
+const restored = saved?.game?.piles?.flat().length === 52
+if (restored) {
   ({ game, undos, moves, seconds, firstDeck } = saved)
   $("time").textContent = clock(seconds)
-  repaint()
   resize()
   lookIfStuck()
 } else start()
+
+showBoard(["backs.webp", "grass.webp"].map((file) => SHEETS + file).concat(faceSheet())).then(() => {
+  // Nobody saw the first deal, so do it again
+  if (!restored && !undos.length) start(firstDeck)
+})
 
 new ResizeObserver(() => {
   if (board.clientWidth !== layout.W || board.clientHeight !== layout.H) resize()
@@ -933,13 +938,8 @@ new ResizeObserver(() => {
 addEventListener("pagehide", save)
 
 // Grab the other sheets early, or the cards vanish for a bit when you change colours
-const sheets = []
 addEventListener("load", () => {
   for (const { value } of form.elements.colours) {
-    for (const size of ["", "-large"]) {
-      const image = new Image()
-      image.src = `${SHEETS}cards-${value}${size}.webp`
-      sheets.push(image)
-    }
+    for (const size of ["", "-large"]) loadImage(`${SHEETS}cards-${value}${size}.webp`)
   }
 })

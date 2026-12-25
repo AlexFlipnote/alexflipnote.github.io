@@ -19,6 +19,9 @@ body {
   -webkit-touch-callout: none;
 }
 
+// loading.js takes this off again
+.loading { visibility: hidden; }
+
 .unseen {
   clip-path: inset(50%);
   height: 1px;
