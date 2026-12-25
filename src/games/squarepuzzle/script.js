@@ -452,6 +452,7 @@ function start() {
   function shuffle() {
     clearCelebration()
     if (solved) resetTimer()
+    lastPiece = null
     // Has to go first, a solved board hides the hint and then there's nothing to measure
     svg.classList.remove("solved")
     scramble(mirrors).forEach((state, i) => {
@@ -904,7 +905,9 @@ function start() {
   }
 
   function hintPiece() {
-    lastPiece ??= pieces[mirrors.indexOf(null)]
+    // The big ones are also the only ones where a flip does anything, how convenient
+    const big = pieces.filter((_, i) => mirrors[i] === null)
+    lastPiece ??= big[Math.floor(Math.random() * big.length)]
     raise(lastPiece)
     return lastPiece
   }
