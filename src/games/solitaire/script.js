@@ -273,7 +273,7 @@ const elementAt = (pile, index) => (index >= 0 && game.piles[pile].length ? card
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
 
 function save() {
-  store(SAVE_KEY, isWon(game) ? null : { game, undos: undos.slice(-60), moves, seconds, firstDeck })
+  store(SAVE_KEY, isWon(game) ? null : { game, undos, moves, seconds, firstDeck })
 }
 
 const statsFor = (draw) => (stats[draw] ??= { played: 0, won: 0, best: null })
