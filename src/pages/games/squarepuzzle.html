@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <x-html src="partials/playground-head.html"/>
+    <x-html src="partials/games-head.html"/>
     <link rel="icon" type="image/svg+xml" href="/games/squarepuzzle/logo.svg">
     <meta name="theme-color" content="#35251b">
     <x-seo title="Square Puzzle" description="Six wooden pieces, one square. Rotate, flip and fit all of them together without any gaps."/>
@@ -9,35 +9,38 @@
   </head>
   <body class="dark-theme github">
     <header class="bar">
-      <div class="bar-main">
-        <h1 class="bar-title glass"><span data-i18n="title">Square Puzzle</span></h1>
+      <h1 class="bar-title" data-i18n="title">Square Puzzle</h1>
+      <div class="actions">
+        <button id="shuffle" class="button" type="button" data-i18n="shuffle">Shuffle</button>
+      </div>
+      <div class="status">
+        <button id="timer" class="button timer" type="button" data-i18n-label="resetTimer" aria-label="Reset timer" aria-haspopup="dialog">0:00</button>
+      </div>
+      <div class="more">
         <div id="language" class="language">
-          <button id="language-button" class="bar-button chip language-button" type="button" data-i18n-label="language" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
-            <img id="language-flag" src="/games/shared/flags/en-gb.svg" alt="" width="36" height="36">
+          <button id="language-button" class="button language-button" type="button" data-i18n-label="language" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
+            <img id="language-flag" src="/games/shared/flags/en-gb.svg" alt="" width="28" height="28">
           </button>
           <ul id="language-menu" class="language-menu" role="menu" data-i18n-label="language" aria-label="Language" hidden></ul>
         </div>
-        <button id="help" class="bar-button chip help-button" type="button" data-i18n-label="howToPlay" aria-label="How to play" aria-haspopup="dialog"><img src="/games/squarepuzzle/question_mark.svg" alt="" width="24" height="24"></button>
-        <div id="win" class="win glass" role="status">
-          <div class="win-text">
-            <strong data-i18n="solved">Solved!</strong>
-            <span><span data-i18n="madeIn">Square made in</span> <span id="win-time">0:00</span></span>
-          </div>
-          <button id="again" class="bar-button" type="button" data-i18n="playAgain">Play again</button>
-        </div>
-      </div>
-      <div class="bar-side">
-        <button id="timer" class="bar-button chip timer" type="button" data-i18n-label="resetTimer" aria-label="Reset timer" aria-haspopup="dialog">0:00</button>
-        <button id="shuffle" class="bar-button chip shuffle-button" type="button" data-i18n="shuffle">Shuffle</button>
+        <button id="help" class="button" type="button" data-i18n-label="howToPlay" aria-label="How to play" aria-haspopup="dialog">?</button>
       </div>
     </header>
+
+    <div id="win" class="win" role="status">
+      <div class="win-text">
+        <strong data-i18n="solved">Solved!</strong>
+        <span><span data-i18n="madeIn">Square made in</span> <span id="win-time">0:00</span></span>
+      </div>
+      <button id="again" class="button primary" type="button" data-i18n="playAgain">Play again</button>
+    </div>
 
     <dialog id="reset-dialog" class="dialog" aria-labelledby="reset-title">
       <h2 id="reset-title" data-i18n="resetTitle">Reset?</h2>
       <p data-i18n="resetText">Are you sure you want to reset? The timer goes back to 0:00 and the pieces get shuffled.</p>
       <form method="dialog">
-        <button class="bar-button" type="submit" value="cancel" autofocus data-i18n="cancel">Cancel</button>
-        <button class="bar-button danger" type="submit" value="reset" data-i18n="reset">Reset</button>
+        <button class="button" type="submit" value="cancel" autofocus data-i18n="cancel">Cancel</button>
+        <button class="button primary" type="submit" value="reset" data-i18n="reset">Reset</button>
       </form>
     </dialog>
 
@@ -63,7 +66,7 @@
         <dt data-i18n="flip">Flip</dt><dd data-i18n="flipTouch">Double-tap it</dd>
       </dl>
       <form method="dialog">
-        <button class="bar-button primary" type="submit" autofocus data-i18n="gotIt">Got it</button>
+        <button class="button primary" type="submit" autofocus data-i18n="gotIt">Got it</button>
       </form>
     </dialog>
 
@@ -78,6 +81,7 @@
       <g id="pieces"></g>
     </svg>
 
+    <x-js src="/games/shared/language.js"/>
     <x-js src="/games/squarepuzzle/i18n.js"/>
     <x-js src="/games/squarepuzzle/script.js"/>
   </body>
