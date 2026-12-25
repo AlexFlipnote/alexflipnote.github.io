@@ -1012,4 +1012,5 @@ function start() {
 
   resize()
   shuffle()
+  showBoard([GRAIN.src, "/games/squarepuzzle/table.webp"])
 }

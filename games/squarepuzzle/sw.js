@@ -1,10 +1,12 @@
 const GAME = "squarepuzzle"
-const VERSION = "d674084c"
-const FILES = ["/games/squarepuzzle/","/static/css/modesta.css?v=2f482ca6","/games/shared/style.css?v=e4a43e76","/games/squarepuzzle/logo.svg","/games/squarepuzzle/style.css?v=80104787","/games/shared/offline.js?v=c6ee1317","/games/shared/language.js?v=f801ea98","/games/squarepuzzle/i18n.js?v=72ebfcc2","/games/squarepuzzle/script.js?v=eb55f26c","/games/squarepuzzle/table.webp","/games/squarepuzzle/wood.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg"]
+const VERSION = "1ce66f6c"
+const FILES = ["/games/squarepuzzle/","/games/squarepuzzle/logo.svg","/games/squarepuzzle/style.css?v=8ab1a7e6","/games/shared/offline.js?v=c6ee1317","/games/shared/loading.js?v=edede0ae","/games/shared/language.js?v=f801ea98","/games/squarepuzzle/i18n.js?v=72ebfcc2","/games/squarepuzzle/script.js?v=8c38f5fd","/games/squarepuzzle/table.webp","/games/squarepuzzle/wood.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg"]
 
 // apps.js puts GAME, VERSION and FILES on top
 const PREFIX = `${GAME}-`
 const CACHE = PREFIX + VERSION
+// Bad signal shouldn't mean staring at a black screen
+const PATIENCE_MS = 400
 
 async function save(cache, url) {
   // Cloudflare hoards old files for hours, a new ?v= gets past it
@@ -27,19 +29,22 @@ self.addEventListener("activate", (event) => {
   })())
 })
 
-// Network first, the saved copy is only for when you're offline
+// Network first, the saved copy is for when you're offline or it's taking forever
 self.addEventListener("fetch", (event) => {
   const { request } = event
-  if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return
+  const url = new URL(request.url)
+  if (request.method !== "GET" || url.origin !== location.origin) return
 
   event.respondWith((async () => {
-    try {
-      return await fetch(request, { cache: "no-cache" })
-    } catch (error) {
-      const cache = await caches.open(CACHE)
-      const saved = await cache.match(request.mode === "navigate" ? `/games/${GAME}/` : request)
-      if (saved) return saved
-      throw error
-    }
+    const cache = await caches.open(CACHE)
+    const saved = await cache.match(request.mode === "navigate" ? `/games/${GAME}/` : request)
+    // A new file gets a new ?v=, so these are never old
+    if (saved && url.searchParams.has("v")) return saved
+    const fresh = fetch(request, { cache: "no-cache" })
+    if (!saved) return fresh
+    return Promise.race([
+      fresh.catch(() => saved),
+      new Promise((done) => setTimeout(done, PATIENCE_MS, saved))
+    ])
   })())
 })
