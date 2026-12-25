@@ -7,7 +7,7 @@ const SRC = new URL("../", import.meta.url)
 function versionOf(id) {
   const files = [`games/${id}`, "games/shared", `pages/games/${id}.html`, "partials/head-games.html"]
   try {
-    return execFileSync("git", ["log", "-1", "--format=%h", "--", ...files], { cwd: SRC, encoding: "utf8" }).trim() || "unknown"
+    return execFileSync("git", ["log", "-1", "--format=%h (%cs)", "--", ...files], { cwd: SRC, encoding: "utf8" }).trim() || "unknown"
   } catch {
     return "unknown"
   }
