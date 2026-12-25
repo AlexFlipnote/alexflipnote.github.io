@@ -196,6 +196,39 @@ body {
   .button { min-height: 1.9rem; }
 }
 
+.update {
+  align-items: center;
+  background: var(--panel);
+  border-radius: 6px;
+  box-shadow: 0 4px 0 var(--panel-deep), 0 0 0 2px var(--panel-deep);
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  display: flex;
+  gap: .6rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: .5rem .6rem .6rem .9rem;
+  position: fixed;
+  right: calc(1.25rem + env(safe-area-inset-right));
+  width: max-content;
+  z-index: 9;
+
+  .button { flex: none; }
+  &[hidden] { display: none; }
+
+  // The others want to be down here too
+  &:not([hidden]) ~ :is(.toast, .skip) { margin-bottom: 4.25rem; }
+
+  @media (max-width: 900px) {
+    &:has(~ .win.shown) { display: none; }
+  }
+
+  @media (max-width: 700px) and (orientation: portrait) {
+    left: .75rem;
+    margin: 0 auto;
+    right: .75rem;
+  }
+}
+
 .toast {
   background: var(--panel-deep);
   border-radius: 6px;

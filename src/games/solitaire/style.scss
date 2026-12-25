@@ -51,6 +51,7 @@ body {
   }
 
   .toast,
+  .update,
   .skip { bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
 

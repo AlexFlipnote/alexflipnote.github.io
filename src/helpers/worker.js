@@ -13,7 +13,13 @@ async function save(cache, url) {
 
 self.addEventListener("install", (event) => {
   self.skipWaiting()
-  event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(FILES.map((url) => save(cache, url)))))
+  event.waitUntil((async () => {
+    // An old page asking for an old version, or a cache handing out the wrong one. Keep what we have
+    const wanted = new URL(location).searchParams.get("v")
+    if (wanted && wanted !== VERSION) throw new Error(`Wanted ${wanted}, got ${VERSION}`)
+    const cache = await caches.open(CACHE)
+    await Promise.all(FILES.map((url) => save(cache, url)))
+  })())
 })
 
 self.addEventListener("activate", (event) => {

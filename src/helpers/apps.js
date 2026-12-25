@@ -56,6 +56,10 @@ export default function writeApps({ site }) {
     const urls = [...files.values()]
     const built = [...files.keys()].map((file) => fs.readFileSync(path.join(site.out, file.endsWith("/") ? `${file}index.html` : file)))
     const version = asset("sw.js", Buffer.concat([Buffer.from(worker + urls), ...built])).url.split("?v=")[1]
+    // offline.js looks for this one to know if there's an update
+    const page = path.join(folder, "index.html")
+    fs.writeFileSync(page, fs.readFileSync(page, "utf8").replace(/data-version(="")?(?=[\s>])/, `data-version="${version}"`))
+
     const settings = { GAME: game.id, VERSION: version, FILES: urls }
     const constants = Object.entries(settings).map(([key, value]) => `const ${key} = ${JSON.stringify(value)}\n`).join("")
     fs.writeFileSync(path.join(folder, "sw.js"), `${constants}\n${worker}`)
