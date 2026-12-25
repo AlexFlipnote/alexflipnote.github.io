@@ -211,10 +211,13 @@ function render({ delay = () => 0 } = {}) {
   game.piles.forEach((list, pile) => {
     if (pile !== WASTE) paintSlot(pile)
     const spots = places(pile)
+    let raised = false
     list.forEach((card, index) => {
       const c = cards[card]
       const [x, y] = spots[index]
       const moved = Math.abs(c.x - x) + Math.abs(c.y - y) > 0.5
+      // Lift the cards on top of a moving one too, or it covers the ones that stayed put
+      raised ||= moved
       const wait = delay(pile, index)
       const resting = isBuried(pile, index) ? "hidden" : ""
       c.pile = pile
@@ -226,7 +229,7 @@ function render({ delay = () => 0 } = {}) {
       clearTimeout(c.timer)
       // Clicks go through a moving card, so you can spam the deck
       c.el.style.pointerEvents = moved ? "none" : ""
-      if (moved) {
+      if (raised) {
         c.el.style.zIndex = 100 + index
         c.timer = setTimeout(() => {
           c.el.style.zIndex = index
