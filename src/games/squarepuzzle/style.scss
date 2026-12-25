@@ -41,7 +41,7 @@ body {
 .piece {
   cursor: grab;
 
-  // Own layers, so moving a piece doesn't repaint everything
+  // Own layers, or moving one tiny piece repaints everything
   .body,
   .shadow { will-change: transform; }
 
