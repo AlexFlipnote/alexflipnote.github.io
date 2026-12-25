@@ -174,6 +174,62 @@ body {
   }
 }
 
+.hint {
+  align-items: center;
+  background: var(--panel);
+  border-radius: 8px;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  box-shadow: 0 5px 0 var(--panel-deep);
+  box-sizing: border-box;
+  display: grid;
+  gap: .6rem;
+  grid-template-columns: 1fr auto;
+  left: .75rem;
+  margin: 0 auto;
+  max-width: calc(100vw - 1.5rem);
+  padding: .7rem .8rem .9rem;
+  position: fixed;
+  right: .75rem;
+  width: max-content;
+  z-index: 8;
+
+  // The update box wants the same spot, so it can wait its turn
+  &[hidden],
+  &:has(~ .board.solved),
+  .update:not([hidden]) ~ & { display: none; }
+
+  p {
+    font-weight: bold;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  small {
+    font-size: .75rem;
+    font-weight: normal;
+    opacity: .85;
+  }
+
+  @media (max-height: 480px) and (orientation: landscape) {
+    bottom: calc(.6rem + env(safe-area-inset-bottom));
+    grid-template-columns: 1fr auto auto;
+    padding: .4rem .6rem .6rem;
+
+    // All on one row, there's barely any height to spare
+    .hint-moves { grid-column: 2; grid-row: 1; }
+  }
+}
+
+.hint-moves {
+  display: grid;
+  gap: .6rem;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+
+  .button { white-space: normal; }
+  span { display: block; }
+}
+
 .win {
   align-items: center;
   background: var(--panel);

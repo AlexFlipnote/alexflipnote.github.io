@@ -26,6 +26,7 @@ const DOUBLE_TAP_MS = 350
 const STEPS = 360 / ROTATE_STEP
 // A flip counts as this many rotates when scrambling
 const FLIP_COST = 4
+const HINT_KEY = "squarepuzzle-hint"
 
 function signedArea(pts) {
   let sum = 0
@@ -272,6 +273,7 @@ function start() {
   const timerEl = document.getElementById("timer")
   const winEl = document.getElementById("win")
   const winTime = document.getElementById("win-time")
+  const hintEl = document.getElementById("hint")
 
   let scale = 1
   // The board, minus the header and whatever notch your phone has
@@ -281,6 +283,8 @@ function start() {
   document.body.append(safeArea)
   let grab = null
   let lastTap = null
+  // The hint buttons need to know which piece you mean
+  let lastPiece = null
   // So keys work on whatever is under the cursor
   let mouse = null
   let solved = false
@@ -412,7 +416,7 @@ function start() {
     piece.image.setAttribute("transform", `translate(${Math.cos(a) * d} ${Math.sin(a) * d}) rotate(${Math.random() * 360})`)
   }
 
-  function fit(piece) {
+  function fit(piece, floor) {
     const pts = world(piece)
     const pad = 0.1
     const minX = Math.min(...pts.map((p) => p[0]))
@@ -420,12 +424,14 @@ function start() {
     const minY = Math.min(...pts.map((p) => p[1]))
     const maxY = Math.max(...pts.map((p) => p[1]))
     piece.x += Math.max(0, view.left + pad - minX) - Math.max(0, maxX - (view.right - pad))
-    piece.y += Math.max(0, view.top + pad - minY) - Math.max(0, maxY - (view.bottom - pad))
+    piece.y += Math.max(0, view.top + pad - minY) - Math.max(0, maxY - (floor - pad))
   }
 
   function shuffle() {
     clearCelebration()
     if (solved) resetTimer()
+    // Has to go first, the hint is hidden while solved and gets measured below
+    svg.classList.remove("solved")
     scramble(mirrors).forEach((state, i) => {
       pieces[i].angle = normalise(state.turn * ROTATE_STEP)
       pieces[i].flip = state.flip
@@ -434,13 +440,15 @@ function start() {
     // Biggest first, like packing a car
     const order = [...pieces].sort((a, b) => Math.abs(signedArea(b.local)) - Math.abs(signedArea(a.local)))
     const placed = []
+    // Don't start with pieces hiding behind the hint
+    const floor = hintEl.offsetHeight ? hintEl.getBoundingClientRect().top / scale : view.bottom
     for (const piece of order) {
       piece.squash = 1
       let best = null
       for (let attempt = 0; attempt < 300; attempt++) {
         piece.x = view.left + Math.random() * (view.right - view.left)
-        piece.y = view.top + Math.random() * (view.bottom - view.top)
-        fit(piece)
+        piece.y = view.top + Math.random() * (floor - view.top)
+        fit(piece, floor)
         const poly = world(piece)
         const covered = placed.reduce((sum, other) => sum + overlapArea(poly, other), 0)
         if (!best || covered < best.covered) best = { covered, x: piece.x, y: piece.y }
@@ -451,7 +459,6 @@ function start() {
       render(piece)
     }
     solved = false
-    svg.classList.remove("solved")
     timerEl.classList.remove("solved")
     winEl.classList.remove("shown")
   }
@@ -859,6 +866,23 @@ function start() {
     requestAnimationFrame(step)
   }
 
+  function hideHint() {
+    if (hintEl.hidden) return
+    hintEl.hidden = true
+    try { localStorage.setItem(HINT_KEY, "seen") } catch {}
+  }
+
+  function hintSeen() {
+    try { return localStorage.getItem(HINT_KEY) !== null } catch { return false }
+  }
+
+  // Nothing touched yet? Pick one that actually looks different when flipped
+  function hintPiece() {
+    lastPiece ??= pieces[mirrors.indexOf(null)]
+    raise(lastPiece)
+    return lastPiece
+  }
+
   function toUnits(e) {
     const rect = svg.getBoundingClientRect()
     return { x: (e.clientX - rect.left) / scale, y: (e.clientY - rect.top) / scale }
@@ -896,6 +920,7 @@ function start() {
     }
     grip()
     svg.setPointerCapture(e.pointerId)
+    lastPiece = piece
     raise(piece)
     lift(piece, true)
     startTimer()
@@ -945,6 +970,7 @@ function start() {
     if (lastTap?.piece === piece && now - lastTap.time < DOUBLE_TAP_MS) {
       lastTap = null
       flip(piece)
+      hideHint()
       return
     }
     lastTap = { piece, time: now }
@@ -982,8 +1008,12 @@ function start() {
     const piece = grab?.piece ?? (mouse && pieceFrom(document.elementFromPoint(mouse.x, mouse.y)))
     if (!piece) return
     const key = e.key.toLowerCase()
+    lastPiece = piece
     if (key === "r") rotate(piece, e.shiftKey ? -ROTATE_STEP : ROTATE_STEP)
-    else if (key === "f") flip(piece)
+    else if (key === "f") {
+      flip(piece)
+      hideHint()
+    }
   })
 
   const helpDialog = document.getElementById("help-dialog")
@@ -1006,10 +1036,14 @@ function start() {
     if (resetDialog.returnValue === "reset") restart()
   })
 
+  document.getElementById("hint-rotate").addEventListener("click", () => { if (!solved) rotate(hintPiece(), ROTATE_STEP) })
+  document.getElementById("hint-flip").addEventListener("click", () => { if (!solved) flip(hintPiece()) })
+  document.getElementById("hint-close").addEventListener("click", hideHint)
   document.getElementById("shuffle").addEventListener("click", shuffle)
   document.getElementById("again").addEventListener("click", restart)
   window.addEventListener("resize", resize)
 
+  hintEl.hidden = hintSeen()
   resize()
   shuffle()
   showBoard([GRAIN.src, "/games/squarepuzzle/table.webp"])
