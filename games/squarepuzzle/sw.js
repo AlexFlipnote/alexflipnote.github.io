@@ -1,6 +1,6 @@
 const GAME = "squarepuzzle"
-const VERSION = "474404d6"
-const FILES = ["/games/squarepuzzle/","/games/squarepuzzle/logo.svg","/games/squarepuzzle/style.css?v=c5c1adba","/games/shared/offline.js?v=c6ee1317","/games/shared/loading.js?v=edede0ae","/games/shared/language.js?v=f801ea98","/games/squarepuzzle/i18n.js?v=72ebfcc2","/games/squarepuzzle/script.js?v=8c38f5fd","/games/squarepuzzle/table.webp","/games/squarepuzzle/wood.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg"]
+const VERSION = "ed8d8c94"
+const FILES = ["/games/squarepuzzle/","/games/squarepuzzle/logo.svg","/games/squarepuzzle/style.css?v=d434662a","/games/shared/offline.js?v=85280bc1","/games/shared/loading.js?v=edede0ae","/games/shared/language.js?v=f801ea98","/games/squarepuzzle/i18n.js?v=6b136993","/games/squarepuzzle/script.js?v=8c38f5fd","/games/squarepuzzle/table.webp","/games/squarepuzzle/wood.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg"]
 
 // apps.js puts GAME, VERSION and FILES on top
 const PREFIX = `${GAME}-`
@@ -17,7 +17,13 @@ async function save(cache, url) {
 
 self.addEventListener("install", (event) => {
   self.skipWaiting()
-  event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(FILES.map((url) => save(cache, url)))))
+  event.waitUntil((async () => {
+    // An old page asking for an old version, or a cache handing out the wrong one. Keep what we have
+    const wanted = new URL(location).searchParams.get("v")
+    if (wanted && wanted !== VERSION) throw new Error(`Wanted ${wanted}, got ${VERSION}`)
+    const cache = await caches.open(CACHE)
+    await Promise.all(FILES.map((url) => save(cache, url)))
+  })())
 })
 
 self.addEventListener("activate", (event) => {

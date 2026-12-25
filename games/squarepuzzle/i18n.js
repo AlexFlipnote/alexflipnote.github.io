@@ -29,6 +29,9 @@ const LANGUAGES = {
     rotateTouch: "Twist it with two fingers",
     flipTouch: "Double-tap it",
     gotIt: "Got it",
+    updateText: "There's an update, but it restarts the puzzle",
+    updateNow: "Update",
+    notNow: "Not now",
     language: "Language"
   },
   "nb-no": {
@@ -61,6 +64,9 @@ const LANGUAGES = {
     rotateTouch: "Vri den med to fingre",
     flipTouch: "Dobbelttrykk på den",
     gotIt: "Skjønner",
+    updateText: "Det finnes en oppdatering, men puslespillet starter på nytt",
+    updateNow: "Oppdater",
+    notNow: "Ikke nå",
     language: "Språk"
   },
   "es-es": {
@@ -93,6 +99,9 @@ const LANGUAGES = {
     rotateTouch: "Gírala con dos dedos",
     flipTouch: "Tócala dos veces",
     gotIt: "Entendido",
+    updateText: "Hay una actualización, pero el puzle empieza de nuevo",
+    updateNow: "Actualizar",
+    notNow: "Ahora no",
     language: "Idioma"
   }
 }
