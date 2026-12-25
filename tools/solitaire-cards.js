@@ -236,17 +236,16 @@ for (const [i, arrow] of [[BACKS.length, false], [BACKS.length + 1, true]]) {
 }
 save(extras, "backs.webp", 2)
 
-// Logo, thick lines or it turns to mush as a favicon
+// Logo, just the ace of hearts. Thick lines or it turns to mush as a favicon
 
 const logo = image(64, 64)
 const INK = hex("#1e223c")
-for (const [ox, oy, fill] of [[4, 1, (x, y) => hex(PATTERNS.waves(x, y) ? "#5ba6e0" : "#2f7fc4")], [16, 9, () => PAPER]]) {
-  for (let y = 0; y < 54; y++) for (let x = 0; x < 42; x++) {
-    const [dx, dy] = [Math.min(x, 41 - x), Math.min(y, 53 - y)]
-    if (dx + dy >= 3) set(logo, ox + x, oy + y, dx < 2 || dy < 2 || dx + dy < 5 ? INK : fill(x, y))
-  }
+for (let y = 0; y < 64; y++) for (let x = 0; x < 48; x++) {
+  const [dx, dy] = [Math.min(x, 47 - x), Math.min(y, 63 - y)]
+  if (dx + dy >= 3) set(logo, 8 + x, y, dx < 2 || dy < 2 || dx + dy < 5 ? INK : PAPER)
 }
-draw(logo, solid(trim(portrait(sheets.standard, 0, 0))), 6, 9)
+draw(logo, trim(crop(cell(sheets.standard, 0, 0), 0, 0, 16, 20)), 13, 5, 2)
+draw(logo, trim(crop(cell(sheets.standard, 0, 2), 20, 38, 31, 20)), 18, 29, 3)
 save(logo, "logo.png", 4)
 
 // Grass, basically Windows XP
