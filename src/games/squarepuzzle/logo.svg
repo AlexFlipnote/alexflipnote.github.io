@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+  <!-- Not how the puzzle's own pieces go together, that would give it away -->
+  <defs>
+    <!-- Lines across the whole piece, a repeating pattern shows its seams -->
+    <g id="grain" fill="none">
+      <path stroke="#a86c39" stroke-width="2.2" d="M-70 -63q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 -52q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 -41q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 -30q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 -19q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 -8q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 3q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 14q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 25q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 36q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 47q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 58q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 69q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 80q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 91q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/>
+      <path stroke="#e3b57c" stroke-width="1.2" d="M-70 -58.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 -47.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 -36.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 -25.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 -14.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 -3.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 7.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 18.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 29.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 40.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 51.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 62.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 73.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 84.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0M-70 95.5q10-2 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/>
+    </g>
+    <path id="a" d="M3 15h24l3 21-27 7z"/>
+    <clipPath id="clip-a"><use xlink:href="#a"/></clipPath>
+    <path id="b" d="M3 43l27-7-7 25H3z"/>
+    <clipPath id="clip-b"><use xlink:href="#b"/></clipPath>
+    <path id="c" d="M30 36l19 6v19H23z"/>
+    <clipPath id="clip-c"><use xlink:href="#c"/></clipPath>
+    <path id="d" d="M27 15h22v27l-19-6z"/>
+    <clipPath id="clip-d"><use xlink:href="#d"/></clipPath>
+  </defs>
+  <g>
+    <use xlink:href="#a" fill="#d39c60"/>
+    <g clip-path="url(#clip-a)"><use xlink:href="#grain" transform="rotate(-35)"/></g>
+    <use xlink:href="#a" fill="none" stroke="#2b1810" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <use xlink:href="#b" fill="#d39c60"/>
+    <g clip-path="url(#clip-b)"><use xlink:href="#grain" transform="rotate(20)"/></g>
+    <use xlink:href="#b" fill="none" stroke="#2b1810" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <use xlink:href="#c" fill="#d39c60"/>
+    <g clip-path="url(#clip-c)"><use xlink:href="#grain" transform="rotate(75)"/></g>
+    <use xlink:href="#c" fill="none" stroke="#2b1810" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(8 -7) rotate(14 38 28)">
+    <use xlink:href="#d" fill="#d39c60"/>
+    <g clip-path="url(#clip-d)"><use xlink:href="#grain" transform="rotate(-10)"/></g>
+    <use xlink:href="#d" fill="none" stroke="#2b1810" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -9,6 +9,7 @@ export default defineConfig({
   },
   sass: {
     "static/css/custom.scss": "static/css/custom.css",
+    "static/css/games.scss": "static/css/games.css",
     "static/css/playground.scss": "static/css/playground.css",
     "playground/hexclock/style.scss": "playground/hexclock/style.css",
     "playground/keepscreenon/style.scss": "playground/keepscreenon/style.css",

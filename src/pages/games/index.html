@@ -3,24 +3,26 @@
   <head>
     <x-html src="partials/head.html"/>
     <x-seo title="Games" description="Small games that I made, free to play right in your browser"/>
+    <x-css src="/static/css/games.css"/>
   </head>
   <body class="github page">
     <x-html src="partials/navbar.html"/>
 
-    <div class="page-content">
+    <div class="sky" aria-hidden="true"><span class="stars"></span><span class="stars"></span><span class="stars"></span></div>
+    <div class="page-content galaxy">
       <main class="container">
-        <h1 class="title emerald-text">Games <span class="label">{{ games.length }}</span></h1>
+        <h1 class="title">Games <span class="label">{{ games.length }}</span></h1>
         <p class="lede">Small games that I made, free to play right in your browser. No ads and no accounts, on your phone or computer.</p>
 
-        <div class="flex-grid">
+        <div class="games">
           <x-each items="games" as="item">
-          <div class="col-sm-6 col-md-4">
-            <article class="box-container primary-bg tile">
-              <a class="tile-title" href="/games/{{ item.id }}/" target="_blank">{{ item.title }}</a>
-              <p class="tile-desc">{{ item.description }}</p>
-              <p class="tile-foot monospace">/games/{{ item.id }}</p>
-            </article>
-          </div>
+          <article class="game game-{{ item.id }}" style="--panel: {{ item.colour }}">
+            <div class="game-cover"><img src="{{ item.logo }}" alt="" width="64" height="64"></div>
+            <div class="game-about">
+              <h2 class="game-title"><a href="/games/{{ item.id }}/" target="_blank">{{ item.title }}</a></h2>
+              <p>{{ item.description }}</p>
+            </div>
+          </article>
           </x-each>
         </div>
       </main>
