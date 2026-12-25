@@ -1,4 +1,4 @@
-// The solved square on an 8x8 grid, halved to 4x4 in game
+// The solved square, so spoilers. 8x8 grid here, halved to 4x4 in game
 const PIECES = [
   { points: [[0, 0], [4, 0], [2, 2]] },
   { points: [[5.5, 0], [8, 0], [8, 2.5]] },
@@ -15,6 +15,7 @@ const ROTATE_STEP = 15
 const SHAPE_SLACK = 0.04
 const SQUARE_FILL = 0.8
 const SNAP_MS = 220
+// Snaps to any edge, right or wrong. No free hints
 const MAGNET = { reach: 0.15, corner: 0.15, along: 0.3, ms: 90 }
 const SLIDE_MS = 650
 const SHRINK = 0.1
@@ -24,7 +25,7 @@ const COLOURS = ["#14bae4", "#d4af37", "#fff3d6"]
 const DOUBLE_TAP_MS = 350
 const STEPS = 360 / ROTATE_STEP
 const FLIP_COST = 4
-const HINT_KEY = "squarepuzzle-hint"
+const HINT_SEEN_KEY = "squarepuzzle-hint-seen"
 
 function signedArea(pts) {
   let sum = 0
@@ -101,7 +102,7 @@ function minRect(hull) {
   return best
 }
 
-// Sutherland-Hodgman. Convex only, and positive area or it breaks
+// Sutherland-Hodgman, picky as hell. Convex only, and positive area or it breaks
 function clipConvex(subject, clip) {
   let out = subject
   for (let i = 0; i < clip.length && out.length; i++) {
@@ -156,7 +157,7 @@ function evaluate(polys) {
   return { solved, gap, overlap, aspect }
 }
 
-// Tries every turn and mirror of the solution, null if you built it some other way
+// Tries every turn and mirror of the solution, null if you got creative
 function snapTargets(polys) {
   const rect = minRect(convexHull(polys.flat()))
   const step = (ROTATE_STEP * Math.PI) / 180
@@ -200,7 +201,7 @@ function snapTargets(polys) {
   return best
 }
 
-// Turns needed to look like its own mirror image, null if it never does
+// Turns needed to look like its own mirror image, null if it never does, poor thing
 function mirrorTurn(local) {
   const mirrored = local.map(([x, y]) => [-x, y])
   for (let k = 0; k < STEPS; k++) {
@@ -427,6 +428,7 @@ function start() {
     return { cx, cy: Math.max(cy, view.top + 2.1), angle: 0 }
   }
 
+  // Any angle, so you can't cheat by lining up the grain. Nice try
   function regrain(piece) {
     const room = Math.max(0, GRAIN.size / 2 - piece.reach - 0.05)
     const a = Math.random() * Math.PI * 2
@@ -450,7 +452,7 @@ function start() {
   function shuffle() {
     clearCelebration()
     if (solved) resetTimer()
-    // Has to go first, the hint is hidden while solved and gets measured below
+    // Has to go first, a solved board hides the hint and then there's nothing to measure
     svg.classList.remove("solved")
     scramble(mirrors).forEach((state, i) => {
       pieces[i].angle = normalise(state.turn * ROTATE_STEP)
@@ -510,7 +512,7 @@ function start() {
     const polys = pieces.map(world)
     if (!evaluate(polys).solved || !aligned()) return
     const snap = snapTargets(polys)
-    // Flipped or swapped pieces can still look solved, so it has to match PIECES
+    // Flipped or swapped pieces can still look solved, so it has to match PIECES. Took me a while to accept that
     if (!snap || pieces.some((p, i) => mirrors[i] === null && p.flip !== snap.mirror)) return
     solved = true
     clearInterval(timerId)
@@ -887,15 +889,15 @@ function start() {
     if (hintEl.hidden) return
     hintEl.hidden = true
     try {
-      localStorage.setItem(HINT_KEY, "seen")
+      localStorage.setItem(HINT_SEEN_KEY, "true")
     } catch {
-      // Private mode, they'll just see it again
+      // Private mode says no, so they'll see it again. Oh well
     }
   }
 
   function hintSeen() {
     try {
-      return localStorage.getItem(HINT_KEY) !== null
+      return localStorage.getItem(HINT_SEEN_KEY) === "true"
     } catch {
       return false
     }
@@ -1009,6 +1011,7 @@ function start() {
     if (!piece || solved) return
     e.preventDefault()
     const delta = e.deltaY || e.deltaX
+    // Mice scroll in notches, trackpads scroll in vibes
     if (e.deltaMode !== 0 || Math.abs(delta) >= 50) {
       wheelAcc = 0
       rotate(piece, Math.sign(delta) * ROTATE_STEP)
@@ -1047,6 +1050,7 @@ function start() {
     resetDialog.showModal()
   })
   for (const dialog of [helpDialog, resetDialog]) {
+    // Clicking the backdrop counts as clicking the dialog. Sure, why not
     dialog.addEventListener("click", (e) => {
       const r = dialog.getBoundingClientRect()
       const inside = (

@@ -1,6 +1,6 @@
 const GAME = "squarepuzzle"
-const VERSION = "acb3ee55"
-const FILES = ["/games/squarepuzzle/","/games/squarepuzzle/logo.svg","/games/squarepuzzle/style.css?v=34c32de1","/games/shared/offline.js?v=85280bc1","/games/shared/loading.js?v=edede0ae","/games/shared/language.js?v=f801ea98","/games/squarepuzzle/i18n.js?v=cb04eb1a","/games/squarepuzzle/script.js?v=d9c2730a","/games/squarepuzzle/table.webp","/games/squarepuzzle/wood.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg"]
+const VERSION = "efdceb2f"
+const FILES = ["/games/squarepuzzle/","/games/squarepuzzle/logo.svg","/games/squarepuzzle/style.css?v=34c32de1","/games/shared/offline.js?v=85280bc1","/games/shared/loading.js?v=edede0ae","/games/shared/language.js?v=f801ea98","/games/squarepuzzle/i18n.js?v=cb04eb1a","/games/squarepuzzle/script.js?v=3fe2d3af","/games/squarepuzzle/table.webp","/games/squarepuzzle/wood.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg"]
 
 // apps.js puts GAME, VERSION and FILES on top
 const PREFIX = `${GAME}-`
