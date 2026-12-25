@@ -930,3 +930,15 @@ new ResizeObserver(() => {
   if (board.clientWidth !== layout.W || board.clientHeight !== layout.H) resize()
 }).observe(board)
 addEventListener("pagehide", save)
+
+// Grab the other sheets early, or the cards vanish for a bit when you change colours
+const sheets = []
+addEventListener("load", () => {
+  for (const { value } of form.elements.colours) {
+    for (const size of ["", "-large"]) {
+      const image = new Image()
+      image.src = `${SHEETS}cards-${value}${size}.webp`
+      sheets.push(image)
+    }
+  }
+})
