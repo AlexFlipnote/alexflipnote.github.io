@@ -819,7 +819,12 @@ $("win-dialog").addEventListener("close", () => {
 $("undo").addEventListener("click", undo)
 $("hint").addEventListener("click", hint)
 $("finish").addEventListener("click", () => sendAll(true))
-$("help").addEventListener("click", () => $("help-dialog").showModal())
+$("help").addEventListener("click", () => {
+  showExamples()
+  $("help-dialog").showModal()
+  // "Got it" gets the focus and drags the scroll down past all the rules
+  $("help-dialog").scrollTop = 0
+})
 $("settings").addEventListener("click", () => {
   showOptions()
   $("settings-dialog").showModal()
@@ -854,22 +859,32 @@ for (let i = 0; i < BACKS; i++) {
   input.type = "radio"
   input.name = "back"
   input.value = i
-  const picture = document.createElement("span")
-  picture.style.backgroundPosition = `${(i / (SHEET_CELLS - 1)) * 100}% 0`
-  label.append(input, picture)
+  const back = document.createElement("span")
+  back.style.backgroundPosition = `${(i / (SHEET_CELLS - 1)) * 100}% 0`
+  label.append(input, back)
   $("backs").append(label)
+}
+
+function picture(card, sheet = faceSheet()) {
+  const el = document.createElement("span")
+  el.style.backgroundImage = `url("${sheet}")`
+  el.style.backgroundPosition = `${(rankOf(card) / 12) * 100}% ${(suitOf(card) / 3) * 100}%`
+  return el
+}
+
+// Always the large numbers, nobody can read the normal ones this small
+function showExamples() {
+  const sheet = `${SHEETS}cards-${options.colours}-large.webp`
+  document.querySelectorAll(".example").forEach((el) => {
+    el.replaceChildren(...el.dataset.cards.split(" ").map((card) => picture(Number(card), sheet)))
+  })
 }
 
 function showOptions() {
   for (const key of ["draw", "colours", "numbers", "back"]) form.elements[key].value = String(options[key])
   form.elements.back.forEach((input, i) => input.setAttribute("aria-label", words.backs[i]))
   $("draw-note").hidden = game.draw === options.draw || isWon(game)
-  $("preview").replaceChildren(...[[0, 0], [1, 11], [2, 6], [3, 12], [0, 9], [1, 10]].map(([suit, rank]) => {
-    const card = document.createElement("span")
-    card.style.backgroundImage = `url("${faceSheet()}")`
-    card.style.backgroundPosition = `${(rank / 12) * 100}% ${(suit / 3) * 100}%`
-    return card
-  }))
+  $("preview").replaceChildren(...[[0, 0], [1, 11], [2, 6], [3, 12], [0, 9], [1, 10]].map(([suit, rank]) => picture(suit * 13 + rank)))
   const { played, won, best } = statsFor(options.draw)
   const text = t(options.draw === 3 ? "statsThree" : "statsOne", { won, played })
   $("stats").textContent = played ? `${best === null ? text : t("statsBest", { stats: text, time: clock(best) })}.` : ""
