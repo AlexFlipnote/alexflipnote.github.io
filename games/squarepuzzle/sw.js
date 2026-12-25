@@ -1,5 +1,5 @@
 const GAME = "squarepuzzle"
-const VERSION = "a96bab89"
+const VERSION = "d674084c"
 const FILES = ["/games/squarepuzzle/","/static/css/modesta.css?v=2f482ca6","/games/shared/style.css?v=e4a43e76","/games/squarepuzzle/logo.svg","/games/squarepuzzle/style.css?v=80104787","/games/shared/offline.js?v=c6ee1317","/games/shared/language.js?v=f801ea98","/games/squarepuzzle/i18n.js?v=72ebfcc2","/games/squarepuzzle/script.js?v=eb55f26c","/games/squarepuzzle/table.webp","/games/squarepuzzle/wood.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg"]
 
 // apps.js puts GAME, VERSION and FILES on top
