@@ -347,6 +347,11 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   const check = ++stuckCheck
   await wait(after)
   if (check !== stuckCheck || busy || isWon(game)) return
+  // Lost or not, let people play what they have left. Telling them early only confused everyone
+  if (findHint(game)) {
+    toldStuck = false
+    return
+  }
   const stuck = await isStuck(copy(game), check)
   if (check !== stuckCheck) return
   if (!stuck) toldStuck = false
