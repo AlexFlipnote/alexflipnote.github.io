@@ -177,6 +177,9 @@ body {
   display: flex;
   flex: 1;
   position: relative;
+
+  // Room for the question mark
+  @media (max-width: 480px) { span { padding-right: 2rem; } }
 }
 
 .info {

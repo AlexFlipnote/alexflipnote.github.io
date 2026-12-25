@@ -86,9 +86,15 @@
         </fieldset>
         <fieldset>
           <legend data-i18n="whenLost">When you can't win anymore</legend>
-          <div class="choices">
-            <label><input type="radio" name="early" value="false"><span data-i18n="tellLate">Let me keep playing</span></label>
-            <label><input type="radio" name="early" value="true"><span data-i18n="tellEarly">Tell me right away</span></label>
+          <div class="with-tip">
+            <div class="choices">
+              <label><input type="radio" name="early" value="false"><span data-i18n="tellLate">Let me keep playing</span></label>
+              <div class="choice">
+                <label><input type="radio" name="early" value="true"><span data-i18n="tellEarly">Tell me right away</span></label>
+                <button class="info" type="button" data-i18n-label="aboutEarly" aria-label="About being told right away" aria-describedby="early-tip">?</button>
+              </div>
+            </div>
+            <p id="early-tip" class="tip" role="tooltip" data-i18n="earlyTip">Basically easy mode, it tells you when you've messed up and "Keep playing" undoes it for you.</p>
           </div>
         </fieldset>
         <fieldset>
