@@ -13,7 +13,7 @@ const TOLERANCE = { gap: 0.2, overlap: 0.1, aspect: 1.07 }
 const ROTATE_STEP = 15
 // How far corners may move to snap. Swapped triangles are only 0.12 off, the bastards
 const SHAPE_SLACK = 0.04
-const SQUARE_FILL = 0.8
+const SQUARE_FILL = 0.7
 const SNAP_MS = 220
 // Snaps to any edge, right or wrong. No free hints
 const MAGNET = { reach: 0.15, corner: 0.15, along: 0.3, ms: 90 }
