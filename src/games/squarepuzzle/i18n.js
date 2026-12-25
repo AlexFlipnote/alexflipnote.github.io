@@ -107,7 +107,7 @@ function setupLanguage() {
   const button = document.getElementById("language-button")
   const menu = document.getElementById("language-menu")
   const flag = document.getElementById("language-flag")
-  const flagSrc = (code) => `/playground/squarepuzzle/flags/${code}.svg`
+  const flagSrc = (code) => `/games/shared/flags/${code}.svg`
 
   // Storage throws in some private modes
   const saved = (() => {

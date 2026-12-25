@@ -4,7 +4,7 @@
     <x-html src="partials/playground-head.html"/>
     <meta name="theme-color" content="#35251b">
     <x-seo title="Square Puzzle" description="Six wooden pieces, one square. Rotate, flip and fit all of them together without any gaps."/>
-    <x-css src="/playground/squarepuzzle/style.css"/>
+    <x-css src="/games/squarepuzzle/style.css"/>
   </head>
   <body class="dark-theme github">
     <header class="bar">
@@ -12,11 +12,11 @@
         <h1 class="bar-title glass"><span data-i18n="title">Square Puzzle</span></h1>
         <div id="language" class="language">
           <button id="language-button" class="bar-button chip language-button" type="button" data-i18n-label="language" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
-            <img id="language-flag" src="/playground/squarepuzzle/flags/en-gb.svg" alt="" width="36" height="36">
+            <img id="language-flag" src="/games/shared/flags/en-gb.svg" alt="" width="36" height="36">
           </button>
           <ul id="language-menu" class="language-menu" role="menu" data-i18n-label="language" aria-label="Language" hidden></ul>
         </div>
-        <button id="help" class="bar-button chip help-button" type="button" data-i18n-label="howToPlay" aria-label="How to play" aria-haspopup="dialog"><img src="/playground/squarepuzzle/question_mark.svg" alt="" width="24" height="24"></button>
+        <button id="help" class="bar-button chip help-button" type="button" data-i18n-label="howToPlay" aria-label="How to play" aria-haspopup="dialog"><img src="/games/squarepuzzle/question_mark.svg" alt="" width="24" height="24"></button>
         <div id="win" class="win glass" role="status">
           <div class="win-text">
             <strong data-i18n="solved">Solved!</strong>
@@ -77,7 +77,7 @@
       <g id="pieces"></g>
     </svg>
 
-    <x-js src="/playground/squarepuzzle/i18n.js"/>
-    <x-js src="/playground/squarepuzzle/script.js"/>
+    <x-js src="/games/squarepuzzle/i18n.js"/>
+    <x-js src="/games/squarepuzzle/script.js"/>
   </body>
 </html>

@@ -265,7 +265,7 @@ function scramble(mirrors) {
 
 // Wood grain shared by every piece, baked to an image since drawing it at load froze slower phones for seconds
 // Big enough in board units to cover any piece at any angle, with a little room left to nudge it around
-const GRAIN = { size: 6, src: "/playground/squarepuzzle/wood.webp" }
+const GRAIN = { size: 6, src: "/games/squarepuzzle/wood.webp" }
 
 start()
 
