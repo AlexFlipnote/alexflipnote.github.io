@@ -235,7 +235,7 @@ function* searchStuck(state, limit = 5000) {
   return true
 }
 
-// Always the most promising board first. True means it can be won, false means it can't or that it gave up looking
+// Always the most promising board first. True means it can be won, false means it can't, undefined means it gave up looking
 function* searchWin(state, limit = 1000) {
   const score = ({ columns, tops, deck }) => 2 * (tops[0] + tops[1] + tops[2] + tops[3] - deck.length) - 5 * columns.reduce((sum, c) => sum + c.down.length, 0)
   const LOWEST = 2 * 24 + 5 * 21
@@ -257,7 +257,6 @@ function* searchWin(state, limit = 1000) {
       best = Math.max(best, at)
     }
   }
-  return false
 }
 
 // Most random deals are miserable, so shuffle until there's one you can win.

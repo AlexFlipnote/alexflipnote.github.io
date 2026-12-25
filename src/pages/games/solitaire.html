@@ -67,6 +67,7 @@
       <h2 id="stuck-title" data-i18n="stuck">You're stuck</h2>
       <p id="stuck-text" data-i18n="stuckText">You can't win from here anymore.</p>
       <form method="dialog">
+        <button id="stuck-keep" class="button" type="submit" value="cancel" hidden data-i18n="keepPlaying">Keep playing</button>
         <button class="button" type="submit" value="same" data-i18n="sameCards">Same cards</button>
         <button class="button primary" type="submit" value="new" data-i18n="newCards">New cards</button>
       </form>
@@ -82,6 +83,13 @@
             <label><input type="radio" name="draw" value="1"><span data-i18n="oneCard">One card (Easy)</span></label>
           </div>
           <p id="draw-note" class="note" hidden data-i18n="drawNote">Starts with your next game.</p>
+        </fieldset>
+        <fieldset>
+          <legend data-i18n="whenLost">When you can't win anymore</legend>
+          <div class="choices">
+            <label><input type="radio" name="early" value="false"><span data-i18n="tellLate">Let me keep playing</span></label>
+            <label><input type="radio" name="early" value="true"><span data-i18n="tellEarly">Tell me right away</span></label>
+          </div>
         </fieldset>
         <fieldset>
           <legend data-i18n="cardColours">Card colours</legend>
