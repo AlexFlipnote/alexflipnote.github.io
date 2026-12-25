@@ -309,11 +309,7 @@ function drawStock() {
 
 function undo() {
   if (!undos.length || busy || isWon(game)) return
-  goBack(undos.length - 1)
-}
-
-function goBack(to) {
-  [game] = undos.splice(to)
+  game = undos.pop()
   moves++
   selected = null
   render()
@@ -327,7 +323,6 @@ function goBack(to) {
 let stuckCheck = 0
 // Only nag once
 let toldStuck = false
-let wayBack = 0
 
 // In small bites so nothing stutters. Also false if you moved in the meantime
 async function isStuck(state, check) {
@@ -356,17 +351,8 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   if (check !== stuckCheck) return
   if (!stuck) toldStuck = false
   if (!stuck || toldStuck) return
-  // Stuck stays stuck, so halve it until we find where you messed up
-  let [from, to] = [0, undos.length]
-  while (from < to) {
-    const middle = Math.floor((from + to) / 2)
-    if (await isStuck(undos[middle], check)) to = middle
-    else from = middle + 1
-  }
-  if (check !== stuckCheck || press || document.querySelector("dialog[open]")) return
+  if (press || document.querySelector("dialog[open]")) return
   toldStuck = true
-  wayBack = from
-  $("back").hidden = !wayBack
   $("stuck-dialog").showModal()
   render()
 }
@@ -853,12 +839,12 @@ $("stuck-dialog").addEventListener("close", () => {
   const { returnValue } = $("stuck-dialog")
   $("stuck-dialog").returnValue = ""
   render()
-  if (returnValue === "back") goBack(wayBack - 1)
   if (returnValue === "new") start()
   if (returnValue === "same") start(firstDeck)
 })
 
-document.querySelectorAll("dialog").forEach((dialog) => {
+// Not the stuck one, you have to pick something there
+document.querySelectorAll("dialog:not(#stuck-dialog)").forEach((dialog) => {
   dialog.addEventListener("click", (e) => {
     const r = dialog.getBoundingClientRect()
     const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
