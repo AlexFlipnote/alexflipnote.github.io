@@ -144,6 +144,31 @@ button.skip {
   &::backdrop { background: rgba(0, 25, 5, .25); }
 }
 
+// Down at the bottom, so you can see for yourself that you messed up
+.dialog.stuck {
+  margin-bottom: calc(.75rem + env(safe-area-inset-bottom));
+  padding: .8rem 1.1rem 1rem;
+
+  &::backdrop { background: rgba(0, 25, 5, .25); }
+
+  h2 { margin-bottom: .2rem; }
+  > form { margin-top: .6rem; }
+
+  @media (min-width: 600px) {
+    align-items: center;
+    column-gap: 1.5rem;
+    grid-template-columns: 1fr auto;
+    width: 42rem;
+
+    &[open] { display: grid; }
+
+    h2,
+    p { grid-column: 1; margin: 0; }
+
+    > form { flex-wrap: nowrap; grid-column: 2; grid-row: 1 / 3; margin: 0; }
+  }
+}
+
 .preview {
   display: grid;
   gap: .35rem;
