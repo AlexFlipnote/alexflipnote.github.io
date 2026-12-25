@@ -1,4 +1,4 @@
-// Turns the decks in tools/images into the solitaire cards. Swap them out for your own if you want.
+// Turns the deck in tools/images into the solitaire cards. Swap them out for your own if you want.
 // Needs ffmpeg: node tools/solitaire-cards.js
 import { execFileSync } from "child_process"
 import path from "path"
@@ -70,7 +70,7 @@ function paper() {
   return card
 }
 
-const sheets = { standard: load(path.join(SOURCE, "8BitDeck.png")), contrast: load(path.join(SOURCE, "8BitDeck_opt2.png")) }
+const sheets = { standard: load(path.join(SOURCE, "8BitDeck.png")) }
 
 // The king of clubs is missing half an eye and some hair, poor bastard. The king of hearts has spares
 for (const sheet of Object.values(sheets)) {
@@ -83,14 +83,18 @@ for (const sheet of Object.values(sheets)) {
   }
 }
 
-// Plain red and black, for the boring people
-sheets.classic = image(sheets.contrast.w, sheets.contrast.h)
+// Plain red and black, the one you get by default
+const pale = (c) => c[3] && Math.min(c[0], c[1], c[2]) > 170
+// The red hats have no pattern, so borrow it from the clubs. Diamonds sit 2 pixels lower, and that king 1 to the left, of course
+const hat = (suit, column, x, y) => get(sheets.standard, x + (suit === 2 && column === 11 ? 1 : 0), H + (y % H) - suit)
+sheets.classic = image(sheets.standard.w, sheets.standard.h)
 for (let y = 0; y < sheets.classic.h; y++) for (let x = 0; x < sheets.classic.w; x++) {
-  const c = get(sheets.contrast, x, y)
+  const c = get(sheets.standard, x, y)
   if (!c[3]) continue
-  const red = Math.floor(y / H) % 2 === 0
-  const pale = Math.min(c[0], c[1], c[2]) > 170
-  set(sheets.classic, x, y, pale ? c : hex(red ? "#d3202c" : "#23262d"))
+  const [suit, column] = [Math.floor(y / H), Math.floor(x / W)]
+  const red = suit % 2 === 0
+  const from = red && column >= 9 && column <= 11 ? hat(suit, column, x, y) : c
+  set(sheets.classic, x, y, pale(from) ? from : hex(red ? "#d3202c" : "#23262d"))
 }
 
 // The sheet goes 2 to ace, I go ace to king. Took way too long to notice

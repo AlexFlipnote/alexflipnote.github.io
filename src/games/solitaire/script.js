@@ -32,7 +32,9 @@ function store(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch {}
 }
 
-const options = { draw: 3, colours: "standard", numbers: "auto", back: 0, ...load(OPTIONS_KEY, {}) }
+const options = { draw: 3, colours: "classic", numbers: "auto", back: 0, ...load(OPTIONS_KEY, {}) }
+// High contrast is gone, don't leave anyone with blank cards
+if (options.colours === "contrast") options.colours = "classic"
 const stats = load(STATS_KEY, {})
 
 let game
