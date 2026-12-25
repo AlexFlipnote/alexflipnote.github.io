@@ -152,6 +152,7 @@ button.skip {
 }
 
 .preview span,
+.example span,
 .backs span {
   aspect-ratio: 71 / 95;
   background-repeat: no-repeat;
@@ -159,8 +160,50 @@ button.skip {
   image-rendering: auto;
 }
 
-.preview span {
+.preview span,
+.example span {
   background-size: 1300% auto;
+}
+
+.rule {
+  align-items: center;
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: 9rem 1fr;
+  margin: .9rem 0;
+
+  h3 { margin: 0 0 .25rem; }
+  p { margin: 0; }
+
+  @media (max-width: 480px) { gap: .5rem; grid-template-columns: 1fr; }
+}
+
+.example {
+  display: flex;
+
+  // White on white, so they need an edge
+  span {
+    border-radius: 4px;
+    box-shadow: 0 0 0 1.5px var(--panel-deep);
+    flex: none;
+    width: 3rem;
+  }
+
+  span + span { margin-left: -1.75rem; }
+
+  // The king sits apart, there's a whole lot of cards missing in between
+  &:not(.column) span:last-child { margin-left: auto; }
+
+  @media (max-width: 480px) { width: 9rem; }
+
+  &.column {
+    align-items: center;
+    flex-direction: column;
+
+    @media (max-width: 480px) { align-items: flex-start; }
+
+    span + span { margin: -2.7rem 0 0; }
+  }
 }
 
 .backs {

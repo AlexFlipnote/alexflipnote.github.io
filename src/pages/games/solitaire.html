@@ -51,7 +51,7 @@
 
     <dialog id="new-dialog" class="dialog" aria-labelledby="new-title">
       <h2 id="new-title" data-i18n="startOver">Start over?</h2>
-      <p data-i18n="startOverText">This game isn't finished yet. Deal new cards, or try the same ones again from the start.</p>
+      <p data-i18n="startOverText">You're not done with this one yet. Want new cards, or the same ones again?</p>
       <form method="dialog">
         <button class="button" type="submit" value="cancel" autofocus data-i18n="keepPlaying">Keep playing</button>
         <button class="button" type="submit" value="same" data-i18n="sameCards">Same cards</button>
@@ -61,7 +61,7 @@
 
     <dialog id="stuck-dialog" class="dialog" aria-labelledby="stuck-title" aria-describedby="stuck-text">
       <h2 id="stuck-title" data-i18n="stuck">You're stuck</h2>
-      <p id="stuck-text" data-i18n="stuckText">There's no way left to win from here.</p>
+      <p id="stuck-text" data-i18n="stuckText">You can't win from here anymore.</p>
       <form method="dialog">
         <button class="button" type="submit" value="same" data-i18n="sameCards">Same cards</button>
         <button class="button" type="submit" value="new" data-i18n="newCards">New cards</button>
@@ -78,7 +78,7 @@
             <label><input type="radio" name="draw" value="3"><span data-i18n="threeCards">Three cards</span></label>
             <label><input type="radio" name="draw" value="1"><span data-i18n="oneCard">One card</span></label>
           </div>
-          <p id="draw-note" class="note" hidden data-i18n="drawNote">Counts from your next game.</p>
+          <p id="draw-note" class="note" hidden data-i18n="drawNote">Starts with your next game.</p>
         </fieldset>
         <fieldset>
           <legend data-i18n="cardColours">Card colours</legend>
@@ -108,17 +108,28 @@
 
     <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
       <h2 id="help-title" data-i18n="howToPlay">How to play</h2>
-      <p data-i18n="goal">Build all four suits up from ace to king in the slots at the top.</p>
+      <section class="rule">
+        <div class="example" data-cards="0 1 2 12" aria-hidden="true"></div>
+        <div>
+          <h3 data-i18n="topTitle">Top slots</h3>
+          <p data-i18n="topText">One suit in each, from ace up to king. Fill all four and you win.</p>
+        </div>
+      </section>
+      <section class="rule">
+        <div class="example column" data-cards="51 11 23 35" aria-hidden="true"></div>
+        <div>
+          <h3 data-i18n="columnTitle">Columns</h3>
+          <p data-i18n="columnText">Go down by one and swap between red and black, like a red 6 on a black 7. Hearts and diamonds are red, clubs and spades are black.</p>
+        </div>
+      </section>
       <ul>
-        <li data-i18n="ruleColumns">Columns go down in rank, switching between red and black</li>
-        <li data-i18n="ruleColours">Hearts and diamonds are the red suits, clubs and spades the black ones, whatever colours your cards use</li>
-        <li data-i18n="ruleKing">Only a king can go in an empty column</li>
-        <li data-i18n="ruleDraw">From the cards you draw, only the front one can be played</li>
-        <li data-i18n="ruleDeck">Go through the deck as many times as you like</li>
+        <li data-i18n="ruleKing">Empty columns only take kings</li>
+        <li data-i18n="ruleDraw">You can only play the front card of the ones you've drawn</li>
+        <li data-i18n="ruleDeck">You can go through the deck as often as you want</li>
       </ul>
       <h3 data-i18n="controls">Controls</h3>
       <dl class="help-mouse">
-        <dt data-i18n="move">Move</dt><dd data-i18n="moveMouse">Drag a card, or click it and then where it goes</dd>
+        <dt data-i18n="move">Move</dt><dd data-i18n="moveMouse">Drag a card, or click it and then click where you want it</dd>
         <dt data-i18n="toTop">Send to the top</dt><dd data-i18n="toTopMouse">Double-click a card</dd>
         <dt data-i18n="allUp">Send all you can</dt><dd data-i18n="allUpKeys">Right-click anywhere, or press A</dd>
         <dt data-i18n="draw">Draw</dt><dd data-i18n="drawMouse">Click the deck, or press D or Space</dd>
@@ -127,11 +138,11 @@
         <dt data-i18n="keyboard">Without a mouse</dt><dd data-i18n="keyboardKeys">Arrow keys, Enter to pick up and put down, F for the top</dd>
       </dl>
       <dl class="help-touch">
-        <dt data-i18n="move">Move</dt><dd data-i18n="moveTouch">Drag a card, or tap it and then where it goes</dd>
+        <dt data-i18n="move">Move</dt><dd data-i18n="moveTouch">Drag a card, or tap it and then tap where you want it</dd>
         <dt data-i18n="toTop">Send to the top</dt><dd data-i18n="toTopTouch">Double-tap a card</dd>
         <dt data-i18n="draw">Draw</dt><dd data-i18n="drawTouch">Tap the deck</dd>
       </dl>
-      <p class="note" data-i18n="toColumn">A card that can't go to the top yet moves to a column that takes it instead.</p>
+      <p class="note" data-i18n="toColumn">If a card can't go to the top yet, it goes to a column where it fits.</p>
       <form method="dialog" class="dialog-end">
         <button class="button primary" type="submit" autofocus data-i18n="gotIt">Got it</button>
       </form>
