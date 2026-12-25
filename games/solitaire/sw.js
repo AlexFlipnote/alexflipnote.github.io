@@ -1,5 +1,5 @@
 const GAME = "solitaire"
-const VERSION = "a1593fa6"
+const VERSION = "1fabd435"
 const FILES = ["/games/solitaire/","/games/solitaire/logo.png?v=1","/games/solitaire/style.css?v=b2b28624","/games/shared/offline.js?v=c6ee1317","/games/shared/loading.js?v=edede0ae","/games/shared/language.js?v=f801ea98","/games/solitaire/i18n.js?v=ab60969d","/games/solitaire/rules.js?v=500e743d","/games/solitaire/script.js?v=81578a52","/games/solitaire/backs.webp","/games/solitaire/cards-classic-large.webp","/games/solitaire/cards-classic.webp","/games/solitaire/cards-standard-large.webp","/games/solitaire/cards-standard.webp","/games/solitaire/grass.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg"]
 
 // apps.js puts GAME, VERSION and FILES on top
