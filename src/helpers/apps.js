@@ -21,7 +21,7 @@ const manifest = ({ id, title, description, colour }) => ({
   lang: "en",
   start_url: `/games/${id}/`,
   scope: `/games/${id}/`,
-  display: "standalone",
+  display: "fullscreen",
   theme_color: colour,
   background_color: colour,
   categories: ["games"],

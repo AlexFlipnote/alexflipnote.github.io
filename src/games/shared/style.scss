@@ -43,7 +43,8 @@ body {
   left: 0;
   // Full width colour, but the buttons stay near the middle. Taller screens get bigger cards, so more room up here too
   --side: calc((100% - max(90rem, 150vh)) / 2);
-  padding: env(safe-area-inset-top) max(var(--side), 1rem + env(safe-area-inset-right)) 0 max(var(--side), 1rem + env(safe-area-inset-left));
+  --edge: 1rem;
+  padding: env(safe-area-inset-top) max(var(--side), var(--edge), 1rem + env(safe-area-inset-right)) 0 max(var(--side), var(--edge), 1rem + env(safe-area-inset-left));
   position: fixed;
   right: 0;
   top: 0;
@@ -181,7 +182,7 @@ body {
 }
 
 @media (max-width: 700px) and (orientation: portrait) {
-  .bar { height: calc(2.9rem + env(safe-area-inset-top)); }
+  .bar { height: 2.9rem; }
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
@@ -191,9 +192,14 @@ body {
   .more { gap: .4rem; }
 
   @media (max-width: 600px) {
-    .bar { font-size: .85rem; gap: .5rem; padding-left: .5rem; padding-right: .5rem; }
+    .bar { font-size: .85rem; gap: .5rem; padding-left: calc(.5rem + env(safe-area-inset-left)); padding-right: calc(.5rem + env(safe-area-inset-right)); }
   }
   .button { min-height: 1.9rem; }
+
+  // Safe areas don't count round corners, so they'd take a bite out of the buttons
+  @media (display-mode: fullscreen) {
+    .bar { --edge: 2rem; }
+  }
 }
 
 // Down here so it wins over the .bar padding above

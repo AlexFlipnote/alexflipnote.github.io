@@ -16,7 +16,7 @@ body {
   outline: none;
   position: fixed;
   right: env(safe-area-inset-right);
-  top: calc(3.25rem + 3px);
+  top: calc(3.25rem + 3px + env(safe-area-inset-top));
   touch-action: none;
 }
 
@@ -38,6 +38,12 @@ body {
     position: fixed;
     right: 0;
 
+    // Round corners again
+    @media (display-mode: fullscreen) {
+      padding-left: 1.75rem;
+      padding-right: 1.75rem;
+    }
+
     .button {
       flex: 1 1 auto;
       min-height: 2.6rem;
@@ -56,7 +62,7 @@ body {
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
-  .board { top: calc(2.6rem + 3px); }
+  .board { top: calc(2.6rem + 3px + env(safe-area-inset-top)); }
 }
 
 .slot,
