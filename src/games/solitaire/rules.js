@@ -259,6 +259,20 @@ function* searchWin(state, limit = 1000) {
   }
 }
 
+// The newest board that can still be won, or -1. It once went back 66 moves looking for one it was sure about,
+// so after a few maybes it takes the newest of those. Tried are the ones that already turned out bad
+function* searchBack(boards, limit, tried = new Set()) {
+  let maybes = []
+  for (let i = boards.length - 1; i >= 0 && maybes.length < 5; i--) {
+    const winnable = yield* searchWin(boards[i], limit)
+    if (winnable) return i
+    // Lost here means everything after it was lost too
+    if (winnable === false) maybes = []
+    else if (!tried.has(boardKey(boardOf(boards[i]), boards[i].draw))) maybes.push(i)
+  }
+  return maybes[0] ?? -1
+}
+
 // Most random deals are miserable, so shuffle until there's one you can win.
 // Always checked with three cards, since drawing one can do everything drawing three can
 function* searchDeck() {

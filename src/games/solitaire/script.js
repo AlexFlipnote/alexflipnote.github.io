@@ -366,23 +366,18 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   render()
 }
 
+// Boards we already sent them back to
+const wentBackTo = new Set()
+
 // Undo until it can be won again
 async function goBack() {
   const playing = game
   busy = true
-  let to = -1
-  for (let i = undos.length - 1; i >= 0; i--) {
-    const winnable = await inBites(searchWin(copy(undos[i]), EARLY_LIMIT), () => game === playing)
-    if (game !== playing) return
-    if (winnable) {
-      to = i
-      break
-    }
-    // Not sure about this one, but it's better than nothing if none of the others work out
-    if (winnable === undefined && to < 0) to = i
-  }
+  const to = await inBites(searchBack(undos, EARLY_LIMIT, wentBackTo), () => game === playing)
+  if (game !== playing) return
   busy = false
   if (to >= 0) {
+    wentBackTo.add(boardKey(boardOf(undos[to]), undos[to].draw))
     moves += undos.length - to
     game = undos[to]
     undos.length = to
@@ -490,6 +485,7 @@ function start(deck = newDeck()) {
   save()
   toldStuck = false
   undone = false
+  wentBackTo.clear()
   lookIfStuck()
   findSpare()
 }
