@@ -85,9 +85,15 @@
         </fieldset>
         <fieldset>
           <legend data-i18n="cardColours">Card colours</legend>
-          <div class="choices">
-            <label><input type="radio" name="colours" value="classic"><span data-i18n="classic">Red and black</span></label>
-            <label><input type="radio" name="colours" value="standard"><span data-i18n="colourful">Colourful</span></label>
+          <div class="with-tip">
+            <div class="choices">
+              <label><input type="radio" name="colours" value="classic"><span data-i18n="classic">Red and black</span></label>
+              <div class="choice">
+                <label><input type="radio" name="colours" value="standard"><span data-i18n="colourful">Colourful</span></label>
+                <button class="info" type="button" data-i18n-label="aboutCards" aria-label="About these cards" aria-describedby="cards-tip">?</button>
+              </div>
+            </div>
+            <p id="cards-tip" class="tip" role="tooltip" data-i18n="cardsTip">These were originally made for Balatro, but I wanted to reuse them here.</p>
           </div>
           <div id="preview" class="preview" aria-hidden="true"></div>
         </fieldset>

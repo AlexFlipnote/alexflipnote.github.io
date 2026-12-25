@@ -171,6 +171,58 @@ body {
   }
 }
 
+.with-tip { position: relative; }
+
+.choice {
+  display: flex;
+  flex: 1;
+  position: relative;
+}
+
+.info {
+  background: none;
+  border: 2px solid;
+  border-radius: 50%;
+  box-sizing: border-box;
+  color: inherit;
+  cursor: help;
+  font: inherit;
+  font-size: .75rem;
+  font-weight: bold;
+  line-height: 1;
+  height: 1.25rem;
+  padding: 0;
+  position: absolute;
+  right: .5rem;
+  top: calc(50% - .625rem);
+  width: 1.25rem;
+
+  // Fingers are fat
+  &::after { content: ""; inset: -.6rem; position: absolute; }
+
+  .choice:has(input:checked) & { color: var(--panel-deep); }
+  &:focus-visible { outline: 3px solid #ffe38a; outline-offset: 2px; }
+}
+
+// Sits over the preview, the dialog would cut it off anywhere else
+.tip {
+  background: var(--ink);
+  border-radius: 5px;
+  box-shadow: 0 3px 0 var(--panel-deep);
+  color: var(--panel-deep);
+  font-size: .9rem;
+  left: 0;
+  padding: .5rem .7rem;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + .4rem);
+  visibility: hidden;
+  z-index: 1;
+
+  .choices:has(.info:hover, .info:focus) + & { visibility: visible; }
+}
+
 .preview {
   display: grid;
   gap: .35rem;
