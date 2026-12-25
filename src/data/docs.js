@@ -7,7 +7,7 @@ import { Marked } from "marked"
 const DOCS = fileURLToPath(new URL("../docs/", import.meta.url))
 const WPM = 200
 
-// A doc is docs/<id>.md, or docs/<id>/index.md with its images and other files next to it
+// Either docs/<id>.md, or docs/<id>/index.md if it has images and such
 const ENTRIES = fs.readdirSync(DOCS, { withFileTypes: true }).flatMap((entry) => {
   if (entry.isFile() && entry.name.endsWith(".md")) return [{ id: entry.name.slice(0, -3), file: entry.name, files: [] }]
 
@@ -22,19 +22,12 @@ const ENTRIES = fs.readdirSync(DOCS, { withFileTypes: true }).flatMap((entry) =>
 
 export const sources = ENTRIES.flatMap(({ id, file, files }) => [`docs/${file}`, ...files.map((name) => `docs/${id}/${name}`)])
 
-/**
- * @param {string} href As the Markdown has it: "screenshot.png", "./images/a b.png"
- * @returns {string} "screenshot.png", "images/a b.png"
- */
+// "./images/a b.png" -> "images/a b.png"
 const localPath = (href) => decodeURI(href.replace(/^\.\//, ""))
 
-/**
- * @param {Map<string, import("mothwing").Asset>} assets The doc's own files, by their path next to it
- * @returns {Marked}
- */
 const markdown = (assets) => new Marked({
   renderer: {
-    // "{#id}" after a heading gives it that id, as Parsedown Extra did, and makes it a link to itself so it can be shared
+    // "## Title {#id}" gives the heading an id and a link to itself. Old habit from Parsedown Extra
     heading({ tokens, depth }) {
       const html = this.parser.parseInline(tokens)
       const [, text, id] = html.match(/^(.*?)\s*\{#([^}\s]+)\}$/) ?? [, html]
@@ -43,7 +36,7 @@ const markdown = (assets) => new Marked({
         : `<h${depth}>${text}</h${depth}>\n`
     }
   },
-  // An image or link to one of the doc's own files points at it in the build
+  // Point images and links at the doc's own files
   walkTokens(token) {
     if (token.type !== "image" && token.type !== "link") return
     const file = assets.get(localPath(token.href))
@@ -51,10 +44,7 @@ const markdown = (assets) => new Marked({
   }
 })
 
-/**
- * @param {string} text The Markdown, starting with its details between "---" lines, `key: value` each
- * @returns {{ meta: Record<string, string>, body: string }}
- */
+// The "key: value" stuff between the --- lines. No, I'm not adding a YAML parser for this
 function frontMatter(text) {
   const [, head = "", body = text] = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/) ?? []
   const meta = Object.fromEntries(head.split(/\r?\n/).filter(Boolean).map((line) => {
@@ -64,17 +54,8 @@ function frontMatter(text) {
   return { meta, body }
 }
 
-/**
- * @param {Date} date
- * @param {Intl.DateTimeFormatOptions} options
- * @returns {string}
- */
 const format = (date, options) => date.toLocaleDateString("en-GB", { ...options, timeZone: "UTC" })
 
-/**
- * @param {string} text
- * @returns {string} "4 min read", "a couple of secs" for less than half a minute
- */
 function readingTime(text) {
   const words = text.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length
   const minutes = Math.round(words / WPM)
@@ -83,7 +64,6 @@ function readingTime(text) {
 
 export default () => {
   const docs = ENTRIES.map(({ id, file, files }) => {
-    // Written to the build next to the doc's page, at /docs/<id>/
     const assets = new Map(files.map((name) => [name, asset(`docs/${id}/${name}`, fs.readFileSync(path.join(DOCS, id, name)))]))
     const { meta, body } = frontMatter(fs.readFileSync(path.join(DOCS, file), "utf8"))
     const html = markdown(assets).parse(body, { async: false })
@@ -93,7 +73,7 @@ export default () => {
       title: meta.title,
       description: meta.description,
       author: meta.author ?? "Guest",
-      // Still built at its URL for anyone with the link, but left out of the list, the sitemap and search engines
+      // Hidden still works if you have the link, it's just not listed anywhere
       hidden: meta.hidden === "true",
       date,
       dateText: format(date, { day: "2-digit", month: "short", year: "numeric" }),
