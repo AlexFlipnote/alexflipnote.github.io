@@ -9,6 +9,8 @@ export default defineConfig({
     "playground/hexclock/style.scss": "playground/hexclock/style.css",
     "playground/keepscreenon/style.scss": "playground/keepscreenon/style.css",
     "playground/spooky/style.scss": "playground/spooky/style.css",
+    "games/shared/style.scss": "games/shared/style.css",
+    "games/solitaire/style.scss": "games/solitaire/style.css",
     "games/squarepuzzle/style.scss": "games/squarepuzzle/style.css"
   },
   seo: {
