@@ -324,10 +324,9 @@ let stuckCheck = 0
 // Only nag once
 let toldStuck = false
 
-// In small bites so nothing stutters. Also false if you moved in the meantime
-async function isStuck(state, check) {
-  const search = searchStuck(state)
-  while (check === stuckCheck) {
+// In small bites so nothing stutters. Undefined if it stopped early
+async function inBites(search, wanted = () => true) {
+  while (wanted()) {
     const pause = performance.now() + 6
     while (performance.now() < pause) {
       const { done, value } = search.next()
@@ -335,7 +334,6 @@ async function isStuck(state, check) {
     }
     await wait(0)
   }
-  return false
 }
 
 async function lookIfStuck(after = STUCK_WAIT_MS) {
@@ -347,7 +345,7 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
     toldStuck = false
     return
   }
-  const stuck = await isStuck(copy(game), check)
+  const stuck = await inBites(searchStuck(copy(game)), () => check === stuckCheck)
   if (check !== stuckCheck) return
   if (!stuck) toldStuck = false
   if (!stuck || toldStuck) return
@@ -407,7 +405,28 @@ function hint() {
   say(found === "draw" ? t("tryDeck") : t("tryMove", { card: nameOf(game.piles[found[0]][found[1]]), place: pileName(found[2]) }))
 }
 
-function start(deck = shuffled()) {
+// Finding a good deck can take half a second on an old phone, so have the next one ready
+let spareDeck = null
+let findingSpare = false
+
+async function findSpare() {
+  if (spareDeck || findingSpare) return
+  findingSpare = true
+  // Let the cards land first
+  await wait(1000)
+  spareDeck = await inBites(searchDeck())
+  findingSpare = false
+}
+
+function newDeck() {
+  let deck = spareDeck
+  spareDeck = null
+  // Too fast for us, find one right now
+  for (const search = searchDeck(); !deck;) deck = search.next().value
+  return deck
+}
+
+function start(deck = newDeck()) {
   stopCascade()
   busy = false
   firstDeck = deck
@@ -431,6 +450,7 @@ function start(deck = shuffled()) {
   save()
   toldStuck = false
   lookIfStuck()
+  findSpare()
 }
 
 function askNew() {
@@ -925,6 +945,7 @@ if (restored) {
   $("time").textContent = clock(seconds)
   resize()
   lookIfStuck()
+  findSpare()
 } else start()
 
 showBoard(["backs.webp", "grass.webp"].map((file) => SHEETS + file).concat(faceSheet())).then(() => {
