@@ -16,6 +16,8 @@ const MOVE_MS = 200
 const FINISH_STEP_MS = 90
 // Let the last card land before breaking the news
 const STUCK_WAIT_MS = 700
+// Boards to look at for the early warning. Looking at more barely finds anything extra
+const EARLY_LIMIT = 5000
 const CASCADE_STEP_MS = 3.5
 // Below this you can't read shit, so use the large numbers
 const LARGE_BELOW = 72
@@ -32,7 +34,7 @@ function store(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch {}
 }
 
-const options = { draw: 3, colours: "classic", numbers: "auto", back: 0, ...load(OPTIONS_KEY, {}) }
+const options = { draw: 3, colours: "classic", numbers: "auto", back: 0, early: false, ...load(OPTIONS_KEY, {}) }
 // High contrast is gone, don't leave anyone with blank cards
 if (options.colours === "contrast") options.colours = "classic"
 const stats = load(STATS_KEY, {})
@@ -211,10 +213,13 @@ function render({ delay = () => 0 } = {}) {
   game.piles.forEach((list, pile) => {
     if (pile !== WASTE) paintSlot(pile)
     const spots = places(pile)
+    let raised = false
     list.forEach((card, index) => {
       const c = cards[card]
       const [x, y] = spots[index]
       const moved = Math.abs(c.x - x) + Math.abs(c.y - y) > 0.5
+      // Lift the cards on top of a moving one too, or it covers the ones that stayed put
+      raised ||= moved
       const wait = delay(pile, index)
       const resting = isBuried(pile, index) ? "hidden" : ""
       c.pile = pile
@@ -226,7 +231,7 @@ function render({ delay = () => 0 } = {}) {
       clearTimeout(c.timer)
       // Clicks go through a moving card, so you can spam the deck
       c.el.style.pointerEvents = moved ? "none" : ""
-      if (moved) {
+      if (raised) {
         c.el.style.zIndex = 100 + index
         c.timer = setTimeout(() => {
           c.el.style.zIndex = index
@@ -281,6 +286,9 @@ function step(change) {
     statsFor(game.draw).played++
     store(STATS_KEY, stats)
   }
+  // They went back and tried something else, so they get told again
+  if (options.early && undone) toldStuck = false
+  undone = false
   undos.push(before)
   if (undos.length > UNDO_LIMIT) undos.shift()
   moves++
@@ -310,6 +318,7 @@ function drawStock() {
 function undo() {
   if (!undos.length || busy || isWon(game)) return
   game = undos.pop()
+  undone = true
   moves++
   selected = null
   render()
@@ -323,6 +332,7 @@ function undo() {
 let stuckCheck = 0
 // Only nag once
 let toldStuck = false
+let undone = false
 
 // In small bites so nothing stutters. Undefined if it stopped early
 async function inBites(search, wanted = () => true) {
@@ -339,18 +349,19 @@ async function inBites(search, wanted = () => true) {
 async function lookIfStuck(after = STUCK_WAIT_MS) {
   const check = ++stuckCheck
   await wait(after)
-  if (check !== stuckCheck || busy || isWon(game)) return
-  // Lost or not, let people play what they have left. Telling them early only confused everyone
-  if (findHint(game)) {
-    toldStuck = false
-    return
-  }
-  const stuck = await inBites(searchStuck(copy(game)), () => check === stuckCheck)
-  if (check !== stuckCheck) return
-  if (!stuck) toldStuck = false
+  const current = () => check === stuckCheck
+  if (!current() || busy || isWon(game)) return
+  // Telling everyone early only confused people, so you have to ask for it
+  let stuck = options.early && (await inBites(searchWin(copy(game), EARLY_LIMIT), current)) === false
+  if (!current()) return
+  if (!stuck && !findHint(game)) stuck = await inBites(searchStuck(copy(game)), current)
+  if (!current()) return
+  // The early search can give up, so not finding anything doesn't mean you're saved
+  if (!stuck && !options.early) toldStuck = false
   if (!stuck || toldStuck) return
   if (press || document.querySelector("dialog[open]")) return
   toldStuck = true
+  $("stuck-keep").hidden = !options.early
   $("stuck-dialog").showModal()
   render()
 }
@@ -449,6 +460,7 @@ function start(deck = newDeck()) {
   render({ delay: (pile, index) => (pile >= COLUMNS[0] && !reduced.matches ? (index * 7 + pile - COLUMNS[0]) * 18 : 0) })
   save()
   toldStuck = false
+  undone = false
   lookIfStuck()
   findSpare()
 }
@@ -849,6 +861,8 @@ $("settings").addEventListener("click", () => {
   showOptions()
   $("settings-dialog").showModal()
 })
+// Might've just asked for the early warning
+$("settings-dialog").addEventListener("close", () => lookIfStuck())
 $("new-dialog").addEventListener("close", () => {
   const { returnValue } = $("new-dialog")
   $("new-dialog").returnValue = ""
@@ -902,7 +916,7 @@ function showExamples() {
 }
 
 function showOptions() {
-  for (const key of ["draw", "colours", "numbers", "back"]) form.elements[key].value = String(options[key])
+  for (const key of ["draw", "early", "colours", "numbers", "back"]) form.elements[key].value = String(options[key])
   form.elements.back.forEach((input, i) => input.setAttribute("aria-label", words.backs[i]))
   $("draw-note").hidden = game.draw === options.draw || isWon(game)
   $("preview").replaceChildren(...[[0, 0], [1, 11], [2, 6], [3, 12], [0, 9], [1, 10]].map(([suit, rank]) => picture(suit * 13 + rank)))
@@ -913,6 +927,7 @@ function showOptions() {
 
 form.addEventListener("change", () => {
   options.draw = Number(form.elements.draw.value)
+  options.early = form.elements.early.value === "true"
   options.colours = form.elements.colours.value
   options.numbers = form.elements.numbers.value
   options.back = Number(form.elements.back.value)
