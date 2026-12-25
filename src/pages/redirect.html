@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" class="auto-theme">
+  <head>
+    <x-html src="partials/head.html"/>
+    <x-seo title="This page has moved" description="It has a new home, which you're being sent to."/>
+  </head>
+  <body class="monospace">
+    <section class="fullscreen">
+      <div class="center-object text-center">
+        <h1 class="lost-title bold no-margin">
+          <span class="emerald-text">This page has moved</span>
+          <br>
+          Taking you there<span class="cursor">_</span>
+        </h1>
+        <div class="flex-grid notfound-container">
+          <a class="notfound-btn emerald-bg black-text" href="{{ redirect.to }}">Go there now</a>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

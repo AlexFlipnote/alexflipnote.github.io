@@ -3,6 +3,9 @@ import { defineConfig } from "mothwing"
 export default defineConfig({
   domain: "alexflipnote.dev",
   exclude: ["docs", "helpers"],
+  redirects: {
+    "/playground/squarepuzzle/": "/games/squarepuzzle/"
+  },
   sass: {
     "static/css/custom.scss": "static/css/custom.css",
     "static/css/playground.scss": "static/css/playground.css",
