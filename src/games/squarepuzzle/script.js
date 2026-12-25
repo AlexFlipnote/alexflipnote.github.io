@@ -15,7 +15,6 @@ const ROTATE_STEP = 15
 const SHAPE_SLACK = 0.04
 const SQUARE_FILL = 0.8
 const SNAP_MS = 220
-// Snaps to any edge, right or wrong. No free hints
 const MAGNET = { reach: 0.15, corner: 0.15, along: 0.3, ms: 90 }
 const SLIDE_MS = 650
 const SHRINK = 0.1
@@ -24,7 +23,6 @@ const TWINKLES = 22
 const COLOURS = ["#14bae4", "#d4af37", "#fff3d6"]
 const DOUBLE_TAP_MS = 350
 const STEPS = 360 / ROTATE_STEP
-// A flip counts as this many rotates when scrambling
 const FLIP_COST = 4
 const HINT_KEY = "squarepuzzle-hint"
 
@@ -74,7 +72,6 @@ function convexHull(points) {
   return [...half(pts), ...half([...pts].reverse())]
 }
 
-// The smallest box always lies along one of the edges. Maths, just trust it
 function minRect(hull) {
   let best = { area: Infinity, w: 0, h: 0 }
   for (let i = 0; i < hull.length; i++) {
@@ -88,8 +85,10 @@ function minRect(hull) {
     for (const [x, y] of hull) {
       const u = x * ux + y * uy
       const v = -x * uy + y * ux
-      minU = Math.min(minU, u); maxU = Math.max(maxU, u)
-      minV = Math.min(minV, v); maxV = Math.max(maxV, v)
+      minU = Math.min(minU, u)
+      maxU = Math.max(maxU, u)
+      minV = Math.min(minV, v)
+      maxV = Math.max(maxV, v)
     }
     const w = maxU - minU
     const h = maxV - minV
@@ -139,7 +138,6 @@ function perimeter(pts) {
 
 function evaluate(polys) {
   const total = polys.reduce((sum, p) => sum + Math.abs(signedArea(p)), 0)
-  // Edges on the outline have no neighbour, all the others do
   const seams = (polys.reduce((sum, p) => sum + perimeter(p), 0) - 4 * Math.sqrt(total)) / 2
   const allowed = (width) => (seams * width) / total
   let overlap = 0
@@ -150,11 +148,15 @@ function evaluate(polys) {
   const aspect = Math.max(rect.w, rect.h) / Math.min(rect.w, rect.h)
   const gap = (rect.area - (total - overlap)) / total
   overlap /= total
-  const solved = gap <= allowed(TOLERANCE.gap) && overlap <= allowed(TOLERANCE.overlap) && aspect <= TOLERANCE.aspect
+  const solved = (
+    gap <= allowed(TOLERANCE.gap) &&
+    overlap <= allowed(TOLERANCE.overlap) &&
+    aspect <= TOLERANCE.aspect
+  )
   return { solved, gap, overlap, aspect }
 }
 
-// Tries every turn and mirror of the solution. Null if you built it some other way, like with two pieces swapped
+// Tries every turn and mirror of the solution, null if you built it some other way
 function snapTargets(polys) {
   const rect = minRect(convexHull(polys.flat()))
   const step = (ROTATE_STEP * Math.PI) / 180
@@ -175,18 +177,24 @@ function snapTargets(polys) {
       for (let i = 0; i < polys.length && score < Infinity; i++) {
         const target = PIECES[i].points.map(place)
         const pulls = polys[i].map(([x, y]) => {
-          const [tx, ty] = target.reduce((a, b) => (Math.hypot(a[0] - x, a[1] - y) <= Math.hypot(b[0] - x, b[1] - y) ? a : b))
+          const [tx, ty] = target.reduce((a, b) => (
+            Math.hypot(a[0] - x, a[1] - y) <= Math.hypot(b[0] - x, b[1] - y) ? a : b
+          ))
           return [tx - x, ty - y]
         })
         const far = Math.max(...pulls.map(([dx, dy]) => Math.hypot(dx, dy)))
-        const move = [pulls.reduce((sum, p) => sum + p[0], 0) / pulls.length, pulls.reduce((sum, p) => sum + p[1], 0) / pulls.length]
-        // The right piece only slides. A lookalike in the wrong spot doesn't
+        const move = [
+          pulls.reduce((sum, p) => sum + p[0], 0) / pulls.length,
+          pulls.reduce((sum, p) => sum + p[1], 0) / pulls.length
+        ]
         const misfit = Math.max(...pulls.map(([dx, dy]) => Math.hypot(dx - move[0], dy - move[1])))
         if (far > 0.6 || misfit > SHAPE_SLACK) score = Infinity
         score += far
         moves.push(move)
       }
-      if (score < (best?.score ?? Infinity)) best = { score, moves, mirror, cx: rect.cx, cy: rect.cy, angle: turn }
+      if (score < (best?.score ?? Infinity)) {
+        best = { score, moves, mirror, cx: rect.cx, cy: rect.cy, angle: turn }
+      }
     }
   }
   return best
@@ -210,7 +218,6 @@ function stepsApart(steps) {
   return Math.min(d, STEPS - d)
 }
 
-// Fewest rotates and flips to solve it
 function effort(states, mirrors) {
   let least = Infinity
   for (const side of [1, -1]) {
@@ -218,7 +225,6 @@ function effort(states, mirrors) {
       let sum = 0
       states.forEach((state, i) => {
         const mirror = mirrors[i]
-        // Symmetric pieces never need a flip, turning does the same
         if (mirror !== null) {
           const own = state.flip === 1 ? state.turn : state.turn + mirror
           sum += stepsApart(own - (side === 1 ? turn : turn + mirror))
@@ -234,7 +240,6 @@ function effort(states, mirrors) {
   return least
 }
 
-// Keeps making it worse until it's as annoying as possible to undo
 function scramble(mirrors) {
   const random = () => ({ flip: Math.random() < 0.5 ? 1 : -1, turn: Math.floor(Math.random() * STEPS) })
   let best = null
@@ -249,7 +254,10 @@ function scramble(mirrors) {
           const next = [...states]
           next[i] = { flip, turn }
           const score = effort(next, mirrors)
-          if (score > top) { top = score; options = [] }
+          if (score > top) {
+            top = score
+            options = []
+          }
           if (score === top) options.push(next)
         }
       }
@@ -276,26 +284,21 @@ function start() {
   const hintEl = document.getElementById("hint")
 
   let scale = 1
-  // The board, minus the header and whatever notch your phone has
   let view = { w: 1, h: 1, top: 0, left: 0, right: 1, bottom: 1 }
   const safeArea = document.createElement("div")
   safeArea.className = "safe-area"
   document.body.append(safeArea)
   let grab = null
   let lastTap = null
-  // The hint buttons need to know which piece you mean
   let lastPiece = null
-  // So keys work on whatever is under the cursor
   let mouse = null
   let solved = false
   let startedAt = null
   let timerId = null
   let wheelAcc = 0
   let checkId = null
-  // Goes up each round, so an old celebration knows to stop
   let celebration = 0
   let stars = null
-  // Where the square landed, for resizing
   let landed = null
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
   const defs = svg.querySelector("defs")
@@ -340,7 +343,10 @@ function start() {
     wrap.append(shadow, body)
     layer.appendChild(wrap)
     const reach = Math.max(...local.map(([x, y]) => Math.hypot(x, y)))
-    return { local, wrap, shadow, body, image, reach, x: 0, y: 0, angle: 0, flip: 1, squash: 1, lifted: false }
+    return {
+      local, wrap, shadow, body, image, reach,
+      x: 0, y: 0, angle: 0, flip: 1, squash: 1, lifted: false
+    }
   })
   const mirrors = pieces.map((p) => mirrorTurn(p.local))
 
@@ -385,35 +391,49 @@ function start() {
     const right = parseFloat(inset.paddingRight) || 0
     const bottom = parseFloat(inset.paddingBottom) || 0
     scale = (Math.min(w - left - right, h - header - bottom) * SQUARE_FILL) / 4
-    view = { w: w / scale, h: h / scale, top: header / scale, left: left / scale, right: (w - right) / scale, bottom: (h - bottom) / scale }
+    view = {
+      w: w / scale,
+      h: h / scale,
+      top: header / scale,
+      left: left / scale,
+      right: (w - right) / scale,
+      bottom: (h - bottom) / scale
+    }
     svg.setAttribute("viewBox", `0 0 ${view.w} ${view.h}`)
     // Clamping would rip a solved square apart
-    if (!solved) pieces.forEach((p) => { clamp(p); render(p) })
+    if (!solved) {
+      pieces.forEach((p) => {
+        clamp(p)
+        render(p)
+      })
+    }
     if (landed) {
       const centre = middle()
-      pieces.forEach((p) => { p.x += centre.cx - landed.cx; p.y += centre.cy - landed.cy; render(p) })
+      pieces.forEach((p) => {
+        p.x += centre.cx - landed.cx
+        p.y += centre.cy - landed.cy
+        render(p)
+      })
       landed = centre
       if (stars) twinkle(landed, 0)
     }
   }
 
-  // Middle of the screen, unless the win card is in the way
   function middle() {
     const cx = (view.left + view.right) / 2
     let cy = view.bottom / 2
     const card = winEl.getBoundingClientRect()
-    // Measured while hidden, it sits a bit lower then, hence the extra
     if (card.right / scale > cx - 2.1) cy = Math.min(cy, (card.top - 16) / scale - 2.1)
     return { cx, cy: Math.max(cy, view.top + 2.1), angle: 0 }
   }
 
-  // Any angle, so you can't cheat by lining up the grain. Nice try
   function regrain(piece) {
-    // Only as far as the wood still covers the piece
     const room = Math.max(0, GRAIN.size / 2 - piece.reach - 0.05)
     const a = Math.random() * Math.PI * 2
     const d = Math.sqrt(Math.random()) * room
-    piece.image.setAttribute("transform", `translate(${Math.cos(a) * d} ${Math.sin(a) * d}) rotate(${Math.random() * 360})`)
+    piece.image.setAttribute(
+      "transform", `translate(${Math.cos(a) * d} ${Math.sin(a) * d}) rotate(${Math.random() * 360})`
+    )
   }
 
   function fit(piece, floor) {
@@ -437,10 +457,8 @@ function start() {
       pieces[i].flip = state.flip
     })
     pieces.forEach(regrain)
-    // Biggest first, like packing a car
     const order = [...pieces].sort((a, b) => Math.abs(signedArea(b.local)) - Math.abs(signedArea(a.local)))
     const placed = []
-    // Don't start with pieces hiding behind the hint
     const floor = hintEl.offsetHeight ? hintEl.getBoundingClientRect().top / scale : view.bottom
     for (const piece of order) {
       piece.squash = 1
@@ -488,13 +506,11 @@ function start() {
   }
 
   function check() {
-    // Checked again when you let go
     if (solved || grab) return
     const polys = pieces.map(world)
     if (!evaluate(polys).solved || !aligned()) return
     const snap = snapTargets(polys)
-    // Upside down pieces leave gaps too thin to notice, and swapped lookalikes pass as well.
-    // So it has to match PIECES, took me a while to accept that
+    // Flipped or swapped pieces can still look solved, so it has to match PIECES
     if (!snap || pieces.some((p, i) => mirrors[i] === null && p.flip !== snap.mirror)) return
     solved = true
     clearInterval(timerId)
@@ -507,7 +523,6 @@ function start() {
     finish(snap, ++celebration)
   }
 
-  // Everything is straight or 45 degrees, so one step off can't be right
   function aligned() {
     const base = pieces[0].angle
     return pieces.every((p) => (((Math.round(p.angle - base) % 45) + 45) % 45) === 0)
@@ -582,7 +597,10 @@ function start() {
       const size = 1 - SHRINK * p
       pose(at, size, size)
     })
-    pieces.forEach((p) => { p.angle = normalise(Math.round(p.angle)); render(p) })
+    pieces.forEach((p) => {
+      p.angle = normalise(Math.round(p.angle))
+      render(p)
+    })
     landed = to
     celebrate(to, run)
     winEl.classList.add("shown")
@@ -591,7 +609,6 @@ function start() {
   function celebrate({ cx, cy, angle }, run) {
     const deg = (angle * 180) / Math.PI
 
-    // Shine on the wood only, not the floor
     const clip = document.createElementNS(NS, "clipPath")
     clip.id = "shine-clip"
     for (const piece of pieces) {
@@ -614,7 +631,6 @@ function start() {
     shine.appendChild(turned)
     layer.appendChild(shine)
 
-    // Bounces back a little too far, then settles
     tween(1100, run, (_, ms) => {
       const size = 1 - SHRINK * Math.exp(-ms / 180) * Math.cos(ms / 60)
       pose({ cx, cy }, size, size)
@@ -690,7 +706,6 @@ function start() {
       star.style.setProperty("--delay", `${after + Math.random() * period}ms`)
       star.style.setProperty("--colour", COLOURS[(i + 1) % COLOURS.length])
       place(star)
-      // Moves while it's hidden, sneaky
       star.addEventListener("animationiteration", () => place(star))
       stars.append(star)
     }
@@ -789,7 +804,6 @@ function start() {
     }
     const began = performance.now()
     const step = (now) => {
-      // Grabbed again mid-slide
       if (grab?.piece === piece) return
       const t = Math.min((now - began) / MAGNET.ms, 1)
       const ease = 1 - (1 - t) ** 3
@@ -806,22 +820,25 @@ function start() {
     layer.appendChild(piece.wrap)
   }
 
-  // Between the fingers when there are two
   function gripPoint() {
     const at = [...grab.pointers.values()]
-    return { x: at.reduce((sum, p) => sum + p.x, 0) / at.length, y: at.reduce((sum, p) => sum + p.y, 0) / at.length }
+    return {
+      x: at.reduce((sum, p) => sum + p.x, 0) / at.length,
+      y: at.reduce((sum, p) => sum + p.y, 0) / at.length
+    }
   }
 
-  // Remembers which spot of the piece you grabbed, undoing everything render() does to it
   function grip(at = gripPoint()) {
     const { piece } = grab
     const rad = (piece.angle * Math.PI) / 180
     const dx = (at.x - piece.x) / (piece.squash || 1)
     const dy = at.y - piece.y
-    grab.spot = [(dx * Math.cos(rad) + dy * Math.sin(rad)) * piece.flip, dy * Math.cos(rad) - dx * Math.sin(rad)]
+    grab.spot = [
+      (dx * Math.cos(rad) + dy * Math.sin(rad)) * piece.flip,
+      dy * Math.cos(rad) - dx * Math.sin(rad)
+    ]
   }
 
-  // Keeps that spot under the cursor, or you end up poking the piece below instead
   function follow(piece) {
     if (grab?.piece !== piece) return
     const at = gripPoint()
@@ -869,14 +886,21 @@ function start() {
   function hideHint() {
     if (hintEl.hidden) return
     hintEl.hidden = true
-    try { localStorage.setItem(HINT_KEY, "seen") } catch {}
+    try {
+      localStorage.setItem(HINT_KEY, "seen")
+    } catch {
+      // Private mode, they'll just see it again
+    }
   }
 
   function hintSeen() {
-    try { return localStorage.getItem(HINT_KEY) !== null } catch { return false }
+    try {
+      return localStorage.getItem(HINT_KEY) !== null
+    } catch {
+      return false
+    }
   }
 
-  // Nothing touched yet? Pick one that actually looks different when flipped
   function hintPiece() {
     lastPiece ??= pieces[mirrors.indexOf(null)]
     raise(lastPiece)
@@ -895,7 +919,6 @@ function start() {
 
   svg.addEventListener("pointerdown", (e) => {
     if (solved || (e.pointerType === "mouse" && e.button !== 0)) return
-    // Second finger anywhere = twist
     if (grab) {
       if (grab.pointers.size < 2) {
         grab.pointers.set(e.pointerId, toUnits(e))
@@ -936,14 +959,15 @@ function start() {
 
     const piece = grab.piece
     if (after.length === 2) {
-      // Builds up, so it steps like the scroll wheel
-      const turn = Math.atan2(after[1].y - after[0].y, after[1].x - after[0].x) - Math.atan2(before[1].y - before[0].y, before[1].x - before[0].x)
+      const turn = (
+        Math.atan2(after[1].y - after[0].y, after[1].x - after[0].x) -
+        Math.atan2(before[1].y - before[0].y, before[1].x - before[0].x)
+      )
       grab.twist += normalise((turn * 180) / Math.PI)
       const steps = Math.round(grab.twist / ROTATE_STEP)
       if (steps) {
         piece.angle = normalise(piece.angle + steps * ROTATE_STEP)
         grab.twist -= steps * ROTATE_STEP
-        // Fingers turn it around its middle, they can be miles away from the piece
         grip(from)
       }
     }
@@ -985,7 +1009,6 @@ function start() {
     if (!piece || solved) return
     e.preventDefault()
     const delta = e.deltaY || e.deltaX
-    // Mice scroll in notches, trackpads scroll in vibes
     if (e.deltaMode !== 0 || Math.abs(delta) >= 50) {
       wheelAcc = 0
       rotate(piece, Math.sign(delta) * ROTATE_STEP)
@@ -1004,7 +1027,6 @@ function start() {
 
   document.addEventListener("keydown", (e) => {
     if (solved || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return
-    // Pieces may have moved under a cursor that didn't
     const piece = grab?.piece ?? (mouse && pieceFrom(document.elementFromPoint(mouse.x, mouse.y)))
     if (!piece) return
     const key = e.key.toLowerCase()
@@ -1025,10 +1047,12 @@ function start() {
     resetDialog.showModal()
   })
   for (const dialog of [helpDialog, resetDialog]) {
-    // Clicking the backdrop counts as clicking the dialog. Sure, why not
     dialog.addEventListener("click", (e) => {
       const r = dialog.getBoundingClientRect()
-      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+      const inside = (
+        e.clientX >= r.left && e.clientX <= r.right &&
+        e.clientY >= r.top && e.clientY <= r.bottom
+      )
       if (!inside) dialog.close()
     })
   }
@@ -1036,8 +1060,12 @@ function start() {
     if (resetDialog.returnValue === "reset") restart()
   })
 
-  document.getElementById("hint-rotate").addEventListener("click", () => { if (!solved) rotate(hintPiece(), ROTATE_STEP) })
-  document.getElementById("hint-flip").addEventListener("click", () => { if (!solved) flip(hintPiece()) })
+  document.getElementById("hint-rotate").addEventListener("click", () => {
+    if (!solved) rotate(hintPiece(), ROTATE_STEP)
+  })
+  document.getElementById("hint-flip").addEventListener("click", () => {
+    if (!solved) flip(hintPiece())
+  })
   document.getElementById("hint-close").addEventListener("click", hideHint)
   document.getElementById("shuffle").addEventListener("click", shuffle)
   document.getElementById("again").addEventListener("click", restart)

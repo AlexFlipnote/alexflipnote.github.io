@@ -61,7 +61,6 @@ body {
   pointer-events: none;
   transition: opacity .4s ease;
 
-  // Gone when solved, for clean screenshots
   .board.solved & { opacity: 0; }
 
   polygon {
@@ -116,7 +115,6 @@ body {
 }
 
 .twinkle {
-  // Mostly waiting, so they don't all blink at once
   animation: twinkle var(--period) ease-in-out var(--delay) infinite both;
   clip-path: polygon(42% 0, 58% 0, 58% 28%, 72% 28%, 72% 42%, 100% 42%, 100% 58%, 72% 58%, 72% 72%, 58% 72%, 58% 100%, 42% 100%, 42% 72%, 28% 72%, 28% 58%, 0 58%, 0 42%, 28% 42%, 28% 28%, 42% 28%);
   left: var(--x);
@@ -193,7 +191,6 @@ body {
   width: max-content;
   z-index: 8;
 
-  // The update box wants the same spot, so it can wait its turn
   &[hidden],
   &:has(~ .board.solved),
   .update:not([hidden]) ~ & { display: none; }
@@ -215,7 +212,6 @@ body {
     grid-template-columns: 1fr auto auto;
     padding: .4rem .6rem .6rem;
 
-    // All on one row, there's barely any height to spare
     .hint-moves { grid-column: 2; grid-row: 1; }
   }
 }
