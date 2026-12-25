@@ -140,6 +140,12 @@ function measure() {
   slots.forEach((el, pile) => { el.style.transform = `translate(${at[pile][0]}px, ${at[pile][1]}px)` })
 }
 
+// The stuck popup sits at the bottom, so the columns squeeze in above it
+function hiddenBelow() {
+  const popup = $("stuck-dialog")
+  return popup.open ? Math.max(0, board.getBoundingClientRect().bottom - popup.getBoundingClientRect().top) : 0
+}
+
 function places(pile) {
   const { w, h, H, gap, side, at, snap } = layout
   const [x, y] = at[pile]
@@ -158,7 +164,7 @@ function places(pile) {
 
   const down = game.down[pile - COLUMNS[0]]
   const up = Math.max(0, list.length - down - 1)
-  const room = H - y - h - 6
+  const room = H - y - h - 6 - hiddenBelow()
   const wanted = down * h * 0.12 + up * h * 0.31
   // Long columns get squished, face down cards first since nobody reads those
   let downStep = h * 0.12
@@ -341,6 +347,11 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   const check = ++stuckCheck
   await wait(after)
   if (check !== stuckCheck || busy || isWon(game)) return
+  // Lost or not, let people play what they have left. Telling them early only confused everyone
+  if (findHint(game)) {
+    toldStuck = false
+    return
+  }
   const stuck = await isStuck(copy(game), check)
   if (check !== stuckCheck) return
   if (!stuck) toldStuck = false
@@ -357,6 +368,7 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   wayBack = from
   $("back").hidden = !wayBack
   $("stuck-dialog").showModal()
+  render()
 }
 
 function sendAway(pile, index) {
@@ -840,6 +852,7 @@ $("new-dialog").addEventListener("close", () => {
 $("stuck-dialog").addEventListener("close", () => {
   const { returnValue } = $("stuck-dialog")
   $("stuck-dialog").returnValue = ""
+  render()
   if (returnValue === "back") goBack(wayBack - 1)
   if (returnValue === "new") start()
   if (returnValue === "same") start(firstDeck)

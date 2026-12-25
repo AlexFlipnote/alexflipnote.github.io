@@ -180,10 +180,10 @@ function* searchStuck(state, limit = 5000) {
       return rankOf(card) === 12 ? all.slice(0, 1) : all
     }
 
-    // Nothing needs this card anymore, send it up and move on
+    // Nothing needs this card anymore, send it up and move on. Check all four suits, or it cries stuck too early
     const safe = s.columns.findIndex(({ up }) => {
       const card = last(up)
-      return card !== undefined && goesUp(s, card) && [0, 1, 2, 3].every((suit) => suit % 2 === suitOf(card) % 2 || s.tops[suit] >= rankOf(card) - 1)
+      return card !== undefined && goesUp(s, card) && s.tops.every((top) => top >= rankOf(card) - 1)
     })
     if (safe >= 0) {
       const { down, up } = s.columns[safe]
