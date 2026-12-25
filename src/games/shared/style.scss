@@ -41,7 +41,9 @@ body {
   gap: 1rem;
   height: var(--bar-height);
   left: 0;
-  padding: env(safe-area-inset-top) calc(1rem + env(safe-area-inset-right)) 0 calc(1rem + env(safe-area-inset-left));
+  // Full width colour, but the buttons stay near the middle. Taller screens get bigger cards, so more room up here too
+  --side: calc((100% - max(90rem, 150vh)) / 2);
+  padding: env(safe-area-inset-top) max(var(--side), 1rem + env(safe-area-inset-right)) 0 max(var(--side), 1rem + env(safe-area-inset-left));
   position: fixed;
   right: 0;
   top: 0;
