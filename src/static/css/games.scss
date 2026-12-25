@@ -88,7 +88,6 @@ body.page:has(.galaxy) {
   display: flex;
   overflow: hidden;
   position: relative;
-  transition: transform .2s ease;
 
   &:has(a:focus-visible) { outline: 3px solid var(--modesta-text); outline-offset: 3px; }
 }
@@ -102,7 +101,6 @@ body.page:has(.galaxy) {
 
   img {
     height: 4rem;
-    transition: transform .2s ease;
     width: 4rem;
   }
 }
@@ -122,11 +120,12 @@ body.page:has(.galaxy) {
   a::after { content: ""; inset: 0; position: absolute; z-index: 1; }
 }
 
+// No transition on purpose, 8-bit things just jump
 @media (hover: hover) {
   .game:hover {
     transform: translateY(-.15rem);
 
-    img { transform: scale(1.1) rotate(-4deg); }
+    img { transform: translateY(-4px); }
   }
 }
 
