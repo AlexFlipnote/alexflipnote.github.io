@@ -4,6 +4,7 @@ export default defineConfig({
   domain: "alexflipnote.dev",
   exclude: ["docs", "helpers"],
   redirects: {
+    "/playground/ffxiv_timer/": "https://ffxiv.watch/",
     "/playground/squarepuzzle/": "/games/squarepuzzle/"
   },
   sass: {
