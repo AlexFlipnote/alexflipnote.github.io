@@ -267,7 +267,7 @@ const elementAt = (pile, index) => (index >= 0 && game.piles[pile].length ? card
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
 
 function save() {
-  store(SAVE_KEY, isWon(game) ? null : { game, undos, moves, seconds, firstDeck })
+  store(SAVE_KEY, isWon(game) || gameOver ? null : { game, undos, moves, seconds, firstDeck })
 }
 
 // Another tab might've saved a better time since, so look again or we wipe it
@@ -287,6 +287,7 @@ function step(change) {
   // They went back and tried something else, so they get told again
   if (options.early && undone) toldStuck = false
   undone = false
+  gameOver = false
   undos.push(before)
   if (undos.length > UNDO_LIMIT) undos.shift()
   moves++
@@ -317,6 +318,7 @@ function undo() {
   if (!undos.length || busy || isWon(game)) return
   game = undos.pop()
   undone = true
+  gameOver = false
   moves++
   selected = null
   render()
@@ -331,6 +333,8 @@ let stuckCheck = 0
 // Only nag once
 let toldStuck = false
 let undone = false
+// Leave now and you come back to a new game. Not with the early warning, that one lets you keep playing
+let gameOver = false
 
 // In small bites so nothing stutters. Undefined if it stopped early
 async function inBites(search, wanted = () => true) {
@@ -361,6 +365,8 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   if (!options.early && !sawDeck(game, undos)) return
   if (press || document.querySelector("dialog[open]")) return
   toldStuck = true
+  gameOver = !options.early
+  save()
   $("stuck-keep").hidden = !options.early
   $("stuck-dialog").showModal()
 }
@@ -420,11 +426,15 @@ async function sendAll(withStock = false) {
 
 function hint() {
   if (busy || isWon(game)) return
-  const found = findHint(game)
+  let found = findHint(game)
   if (!found) {
-    if (!toldStuck) return toast(t("noHint"))
-    toldStuck = false
-    return lookIfStuck(0)
+    found = lastResort(game)
+    // Tell them again if it really is over
+    if (toldStuck || !found) {
+      toldStuck = false
+      lookIfStuck(0)
+    }
+    if (!found) return
   }
   selected = null
   cursor = null
@@ -465,6 +475,7 @@ function start(deck = newDeck()) {
   busy = false
   firstDeck = deck
   game = deal(deck, options.draw)
+  gameOver = false
   undos = []
   moves = 0
   seconds = 0
@@ -505,13 +516,6 @@ setInterval(() => {
 const pileName = (pile) => (pile >= COLUMNS[0] ? t("column", { n: pile - COLUMNS[0] + 1 }) : t(pile === STOCK ? "deck" : pile === WASTE ? "drawn" : "theTop"))
 
 function say(text) { $("live").textContent = sentence(text) }
-
-function toast(text) {
-  $("toast").textContent = text
-  $("toast").classList.add("shown")
-  clearTimeout(toast.timer)
-  toast.timer = setTimeout(() => $("toast").classList.remove("shown"), 3000)
-}
 
 // Mouse and touch
 
@@ -874,6 +878,7 @@ if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) window.debu
   stopCascade()
   const piles = lose ? losingPiles() : winningPiles(count)
   game = { piles, down: COLUMNS.map((c) => (lose ? piles[c].length - 1 : 0)), fan: 0, draw: options.draw, cheated: true }
+  gameOver = false
   undos = []
   selected = null
   cursor = null
@@ -1019,6 +1024,12 @@ new ResizeObserver(() => {
   if (board.clientWidth !== layout.W || board.clientHeight !== layout.H) resize()
 }).observe(board)
 addEventListener("pagehide", save)
+// The back button can bring the whole page back as it was, game over and all
+addEventListener("pageshow", (e) => {
+  if (!e.persisted || !gameOver) return
+  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close())
+  start()
+})
 
 // Grab the other sheets early, or the cards vanish for a bit when you change colours
 addEventListener("load", () => {
