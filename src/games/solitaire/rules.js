@@ -170,6 +170,21 @@ function boardKey({ columns, tops, deck, at }, draw) {
 // Nothing face down and no deck left, the rest plays itself
 const isSolved = (s) => !s.deck.length && s.columns.every((c) => !c.down.length)
 
+// How big the waste can get by only drawing, this lap and the ones after
+function stopsFrom(at, size, draw) {
+  const stops = new Set([at])
+  for (const from of [at, 0]) for (let next = from; next < size;) stops.add(next = Math.min(next + draw, size))
+  return stops
+}
+
+// Looked at everything the deck has to offer since the last real move?
+function sawDeck(state, undos) {
+  const same = ({ piles }) => piles.every((pile, i) => i === STOCK || i === WASTE || pile.length === state.piles[i].length)
+  const seen = new Set([0, state.piles[WASTE].length])
+  for (let i = undos.length - 1; i >= 0 && same(undos[i]); i--) seen.add(undos[i].piles[WASTE].length)
+  return [...stopsFrom(state.piles[WASTE].length, state.piles[STOCK].length + state.piles[WASTE].length, state.draw)].every((at) => seen.has(at))
+}
+
 // Every board you can get to from this one, roughly worst to best
 function nextBoards(s, draw) {
   const found = []
@@ -205,9 +220,7 @@ function nextBoards(s, draw) {
     const card = suit * 13 + s.tops[suit] - 1
     for (const j of targets(card)) add((n) => { n.tops[suit]--; give(n, j, [card]) })
   }
-  const stops = new Set([s.at])
-  for (const from of [s.at, 0]) for (let at = from; at < s.deck.length;) stops.add(at = Math.min(at + draw, s.deck.length))
-  for (const at of stops) {
+  for (const at of stopsFrom(s.at, s.deck.length, draw)) {
     if (!at) continue
     const card = s.deck[at - 1]
     const play = (change) => add((n) => { n.deck = s.deck.filter((_, i) => i !== at - 1); n.at = at - 1; change(n) })
