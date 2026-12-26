@@ -79,28 +79,32 @@
       <h2 id="settings-title" data-i18n="options">Options</h2>
       <form id="options" method="dialog">
         <fieldset>
-          <legend data-i18n="drawFrom">Draw from the deck</legend>
+          <legend data-i18n="drawFrom">Draw</legend>
           <div class="choices">
-            <label><input type="radio" name="draw" value="3"><span data-i18n="threeCards">Three cards</span></label>
-            <label><input type="radio" name="draw" value="1"><span data-i18n="oneCard">One card (Easy)</span></label>
+            <label><input type="radio" name="draw" value="3"><span data-i18n="threeCards">3 cards</span></label>
+            <label><input type="radio" name="draw" value="1"><span data-i18n="oneCard">1 card (easy)</span></label>
           </div>
-          <p id="draw-note" class="note" hidden data-i18n="drawNote">Starts with your next game.</p>
+          <p id="draw-note" class="note" hidden data-i18n="drawNote">Starts next game.</p>
         </fieldset>
         <fieldset>
-          <legend data-i18n="whenLost">When you can't win anymore</legend>
+          <legend data-i18n="whenLost">When you can't win</legend>
           <div class="with-tip">
             <div class="choices">
-              <label><input type="radio" name="early" value="false"><span data-i18n="tellLate">Let me keep playing</span></label>
               <div class="choice">
-                <label><input type="radio" name="early" value="true"><span data-i18n="tellEarly">Tell me right away</span></label>
-                <button class="info" type="button" data-i18n-label="aboutEarly" aria-label="About being told right away" aria-describedby="early-tip">?</button>
+                <label><input type="radio" name="early" value="false"><span data-i18n="tellLate">Let me play</span></label>
+                <button class="info" type="button" data-i18n-label="aboutLate" aria-label="About not being told" aria-describedby="late-tip">?</button>
+              </div>
+              <div class="choice">
+                <label><input type="radio" name="early" value="true"><span data-i18n="tellEarly">Tell me (easy)</span></label>
+                <button class="info" type="button" data-i18n-label="aboutEarly" aria-label="About being told" aria-describedby="early-tip">?</button>
               </div>
             </div>
-            <p id="early-tip" class="tip" role="tooltip" data-i18n="earlyTip">Basically easy mode, it tells you when you've messed up and "Keep playing" undoes it for you.</p>
+            <p id="late-tip" class="tip" role="tooltip" data-i18n="lateTip">If you've messed up, you won't be told. You'll find out when you're stuck.</p>
+            <p id="early-tip" class="tip" role="tooltip" data-i18n="earlyTip">You'll be told when you've messed up, and "Keep playing" undoes it for you.</p>
           </div>
         </fieldset>
         <fieldset>
-          <legend data-i18n="cardColours">Card colours</legend>
+          <legend data-i18n="cardColours">Colours</legend>
           <div class="with-tip">
             <div class="choices">
               <label><input type="radio" name="colours" value="classic"><span data-i18n="classic">Red and black</span></label>
@@ -109,14 +113,14 @@
                 <button class="info" type="button" data-i18n-label="aboutCards" aria-label="About these cards" aria-describedby="cards-tip">?</button>
               </div>
             </div>
-            <p id="cards-tip" class="tip" role="tooltip" data-i18n="cardsTip">These were originally made for Balatro, but I wanted to reuse them here.</p>
+            <p id="cards-tip" class="tip" role="tooltip" data-i18n="cardsTip">Originally made for Balatro, but I wanted to reuse them here.</p>
           </div>
           <div id="preview" class="preview" aria-hidden="true"></div>
         </fieldset>
         <fieldset>
           <legend data-i18n="numbers">Numbers</legend>
           <div class="choices">
-            <label><input type="radio" name="numbers" value="auto"><span data-i18n="auto">Fit to screen</span></label>
+            <label><input type="radio" name="numbers" value="auto"><span data-i18n="auto">Auto</span></label>
             <label><input type="radio" name="numbers" value="normal"><span data-i18n="normal">Normal</span></label>
             <label><input type="radio" name="numbers" value="large"><span data-i18n="large">Large</span></label>
           </div>

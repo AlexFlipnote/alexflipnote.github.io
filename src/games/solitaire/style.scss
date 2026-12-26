@@ -209,7 +209,11 @@ body {
   visibility: hidden;
   z-index: 1;
 
-  .choices:has(.info:hover, .info:focus) + & { visibility: visible; }
+  // Clicking one ? and hovering the other would show both, so hovering wins
+  .choices:has(.choice:first-child .info:hover) ~ &:not(:last-child),
+  .choices:has(.choice:last-child .info:hover) ~ &:last-child,
+  .choices:not(:has(.info:hover)):has(.choice:first-child .info:focus) ~ &:not(:last-child),
+  .choices:not(:has(.info:hover)):has(.choice:last-child .info:focus) ~ &:last-child { visibility: visible; }
 }
 
 .preview {
