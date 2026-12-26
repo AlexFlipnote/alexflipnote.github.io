@@ -1,4 +1,4 @@
-// English is already in the HTML, the rest get swapped in over data-i18n and data-i18n-label
+// The build puts English in the HTML, the rest get swapped in over data-i18n and data-i18n-label
 function setupLanguage(languages, key, changed = () => {}) {
   const wrap = document.getElementById("language")
   const button = document.getElementById("language-button")

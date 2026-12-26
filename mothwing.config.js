@@ -1,5 +1,6 @@
 import { defineConfig } from "mothwing"
 import writeApps from "./src/helpers/apps.js"
+import fillEnglish from "./src/helpers/english.js"
 
 export default defineConfig({
   domain: "alexflipnote.dev",
@@ -30,5 +31,7 @@ export default defineConfig({
   activeLinks: true,
   robots: true,
   cname: true,
+  rerender: ["games/solitaire/i18n.js", "games/squarepuzzle/i18n.js"],
+  transforms: [fillEnglish],
   after: [writeApps]
 })

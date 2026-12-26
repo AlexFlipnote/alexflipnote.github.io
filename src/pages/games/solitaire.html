@@ -13,169 +13,169 @@
     <!-- Down here on purpose, in the head it keeps the screen black until it's loaded -->
     <x-css src="/games/solitaire/style.css"/>
     <header class="bar">
-      <h1 class="bar-title" data-i18n="title">Solitaire</h1>
+      <h1 class="bar-title" data-i18n="title"></h1>
       <div class="actions">
-        <button id="new" class="button" type="button" aria-haspopup="dialog" data-i18n="newGame">New game</button>
-        <button id="undo" class="button" type="button" data-i18n="undo">Undo</button>
-        <button id="hint" class="button" type="button" data-i18n="hint">Hint</button>
-        <button id="finish" class="button primary" type="button" hidden data-i18n="finish">Finish</button>
+        <button id="new" class="button" type="button" aria-haspopup="dialog" data-i18n="newGame"></button>
+        <button id="undo" class="button" type="button" data-i18n="undo"></button>
+        <button id="hint" class="button" type="button" data-i18n="hint"></button>
+        <button id="finish" class="button primary" type="button" hidden data-i18n="finish"></button>
       </div>
       <p class="status">
-        <span><span class="status-name" data-i18n="time">Time</span> <strong id="time">0:00</strong></span>
-        <span><span class="status-name" data-i18n="moves">Moves</span> <strong id="moves">0</strong></span>
+        <span><span class="status-name" data-i18n="time"></span> <strong id="time">0:00</strong></span>
+        <span><span class="status-name" data-i18n="moves"></span> <strong id="moves">0</strong></span>
       </p>
       <div class="more">
         <div id="language" class="language">
-          <button id="language-button" class="button language-button" type="button" data-i18n-label="language" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
+          <button id="language-button" class="button language-button" type="button" data-i18n-label="language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
             <img id="language-flag" src="/games/shared/flags/en-gb.svg" alt="" width="28" height="20">
           </button>
-          <ul id="language-menu" class="language-menu" role="menu" data-i18n-label="language" aria-label="Language" hidden></ul>
+          <ul id="language-menu" class="language-menu" role="menu" data-i18n-label="language" hidden></ul>
         </div>
-        <button id="settings" class="button icon-button icon-settings" type="button" data-i18n-label="options" aria-label="Options" title="Options" aria-haspopup="dialog"></button>
-        <button id="help" class="button icon-button icon-help" type="button" data-i18n-label="howToPlay" aria-label="How to play" title="How to play" aria-haspopup="dialog"></button>
+        <button id="settings" class="button icon-button icon-settings" type="button" data-i18n-label="options" title aria-haspopup="dialog"></button>
+        <button id="help" class="button icon-button icon-help" type="button" data-i18n-label="howToPlay" title aria-haspopup="dialog"></button>
       </div>
     </header>
 
     <x-html src="partials/update.html"/>
 
-    <main id="board" class="board loading" tabindex="0" role="application" data-i18n-label="board" aria-label="Solitaire board" aria-describedby="board-keys"></main>
-    <p id="board-keys" class="unseen" data-i18n="boardKeys">Arrow keys move between cards, Enter picks up and puts down, F sends a card to the top, D draws, U undoes and H gives a hint.</p>
+    <main id="board" class="board loading" tabindex="0" role="application" data-i18n-label="board" aria-describedby="board-keys"></main>
+    <p id="board-keys" class="unseen" data-i18n="boardKeys"></p>
     <p id="live" class="unseen" aria-live="polite"></p>
     <p id="toast" class="toast" role="status"></p>
     <canvas id="cascade" class="cascade" hidden></canvas>
 
-    <button id="skip" class="button skip" type="button" data-i18n="skip" hidden>Skip</button>
+    <button id="skip" class="button skip" type="button" data-i18n="skip" hidden></button>
 
     <dialog id="win-dialog" class="dialog win" aria-labelledby="win-title" aria-describedby="win-text">
-      <h2 id="win-title" data-i18n="youWon">You won!</h2>
+      <h2 id="win-title" data-i18n="youWon"></h2>
       <p id="win-text"></p>
       <form method="dialog">
-        <button class="button" type="submit" value="close" data-i18n="close">Close</button>
-        <button class="button primary" type="submit" value="again" autofocus data-i18n="playAgain">Play again</button>
+        <button class="button" type="submit" value="close" data-i18n="close"></button>
+        <button class="button primary" type="submit" value="again" autofocus data-i18n="playAgain"></button>
       </form>
     </dialog>
 
     <dialog id="new-dialog" class="dialog" aria-labelledby="new-title">
-      <h2 id="new-title" data-i18n="startOver">Start over?</h2>
-      <p data-i18n="startOverText">You're not done with this one yet. Want new cards, or the same ones again?</p>
+      <h2 id="new-title" data-i18n="startOver"></h2>
+      <p data-i18n="startOverText"></p>
       <form method="dialog">
-        <button class="button" type="submit" value="cancel" autofocus data-i18n="keepPlaying">Keep playing</button>
-        <button class="button" type="submit" value="same" data-i18n="sameCards">Same cards</button>
-        <button class="button primary" type="submit" value="new" data-i18n="newCards">New cards</button>
+        <button class="button" type="submit" value="cancel" autofocus data-i18n="keepPlaying"></button>
+        <button class="button" type="submit" value="same" data-i18n="sameCards"></button>
+        <button class="button primary" type="submit" value="new" data-i18n="newCards"></button>
       </form>
     </dialog>
 
     <dialog id="stuck-dialog" class="dialog stuck" aria-labelledby="stuck-title" aria-describedby="stuck-text">
-      <h2 id="stuck-title" data-i18n="stuck">You're stuck</h2>
-      <p id="stuck-text" data-i18n="stuckText">You can't win from here anymore.</p>
+      <h2 id="stuck-title" data-i18n="stuck"></h2>
+      <p id="stuck-text" data-i18n="stuckText"></p>
       <form method="dialog">
-        <button id="stuck-keep" class="button" type="submit" value="back" hidden data-i18n="keepPlaying">Keep playing</button>
-        <button class="button" type="submit" value="same" data-i18n="sameCards">Same cards</button>
-        <button class="button primary" type="submit" value="new" data-i18n="newCards">New cards</button>
+        <button id="stuck-keep" class="button" type="submit" value="back" hidden data-i18n="keepPlaying"></button>
+        <button class="button" type="submit" value="same" data-i18n="sameCards"></button>
+        <button class="button primary" type="submit" value="new" data-i18n="newCards"></button>
       </form>
     </dialog>
 
     <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
-      <h2 id="settings-title" data-i18n="options">Options</h2>
+      <h2 id="settings-title" data-i18n="options"></h2>
       <form id="options" method="dialog">
         <fieldset>
-          <legend data-i18n="drawFrom">Draw</legend>
+          <legend data-i18n="drawFrom"></legend>
           <div class="choices">
-            <label><input type="radio" name="draw" value="3"><span data-i18n="threeCards">3 cards</span></label>
-            <label><input type="radio" name="draw" value="1"><span data-i18n="oneCard">1 card (easy)</span></label>
+            <label><input type="radio" name="draw" value="3"><span data-i18n="threeCards"></span></label>
+            <label><input type="radio" name="draw" value="1"><span data-i18n="oneCard"></span></label>
           </div>
-          <p id="draw-note" class="note" hidden data-i18n="drawNote">Starts next game.</p>
+          <p id="draw-note" class="note" hidden data-i18n="drawNote"></p>
         </fieldset>
         <fieldset>
-          <legend data-i18n="whenLost">When you can't win</legend>
+          <legend data-i18n="whenLost"></legend>
           <div class="with-tip">
             <div class="choices">
               <div class="choice">
-                <label><input type="radio" name="early" value="false"><span data-i18n="tellLate">Let me play</span></label>
-                <button class="info" type="button" data-i18n-label="aboutLate" aria-label="About not being told" aria-describedby="late-tip">?</button>
+                <label><input type="radio" name="early" value="false"><span data-i18n="tellLate"></span></label>
+                <button class="info" type="button" data-i18n-label="aboutLate" aria-describedby="late-tip">?</button>
               </div>
               <div class="choice">
-                <label><input type="radio" name="early" value="true"><span data-i18n="tellEarly">Tell me (easy)</span></label>
-                <button class="info" type="button" data-i18n-label="aboutEarly" aria-label="About being told" aria-describedby="early-tip">?</button>
+                <label><input type="radio" name="early" value="true"><span data-i18n="tellEarly"></span></label>
+                <button class="info" type="button" data-i18n-label="aboutEarly" aria-describedby="early-tip">?</button>
               </div>
             </div>
-            <p id="late-tip" class="tip" role="tooltip" data-i18n="lateTip">If you've messed up, you won't be told. You'll find out when you're stuck, and then it's game over.</p>
-            <p id="early-tip" class="tip" role="tooltip" data-i18n="earlyTip">You'll be told when you've messed up, and "Keep playing" undoes it for you.</p>
+            <p id="late-tip" class="tip" role="tooltip" data-i18n="lateTip"></p>
+            <p id="early-tip" class="tip" role="tooltip" data-i18n="earlyTip"></p>
           </div>
         </fieldset>
         <fieldset>
-          <legend data-i18n="cardColours">Colours</legend>
+          <legend data-i18n="cardColours"></legend>
           <div class="with-tip">
             <div class="choices">
-              <label><input type="radio" name="colours" value="classic"><span data-i18n="classic">Red and black</span></label>
+              <label><input type="radio" name="colours" value="classic"><span data-i18n="classic"></span></label>
               <div class="choice">
-                <label><input type="radio" name="colours" value="standard"><span data-i18n="colourful">Colourful</span></label>
-                <button class="info" type="button" data-i18n-label="aboutCards" aria-label="About these cards" aria-describedby="cards-tip">?</button>
+                <label><input type="radio" name="colours" value="standard"><span data-i18n="colourful"></span></label>
+                <button class="info" type="button" data-i18n-label="aboutCards" aria-describedby="cards-tip">?</button>
               </div>
             </div>
-            <p id="cards-tip" class="tip" role="tooltip" data-i18n="cardsTip">Originally made for Balatro, but I wanted to reuse them here.</p>
+            <p id="cards-tip" class="tip" role="tooltip" data-i18n="cardsTip"></p>
           </div>
           <div id="preview" class="preview" aria-hidden="true"></div>
         </fieldset>
         <fieldset>
-          <legend data-i18n="numbers">Numbers</legend>
+          <legend data-i18n="numbers"></legend>
           <div class="choices">
-            <label><input type="radio" name="numbers" value="auto"><span data-i18n="auto">Auto</span></label>
-            <label><input type="radio" name="numbers" value="normal"><span data-i18n="normal">Normal</span></label>
-            <label><input type="radio" name="numbers" value="large"><span data-i18n="large">Large</span></label>
+            <label><input type="radio" name="numbers" value="auto"><span data-i18n="auto"></span></label>
+            <label><input type="radio" name="numbers" value="normal"><span data-i18n="normal"></span></label>
+            <label><input type="radio" name="numbers" value="large"><span data-i18n="large"></span></label>
           </div>
         </fieldset>
         <fieldset>
-          <legend data-i18n="cardBack">Card back</legend>
+          <legend data-i18n="cardBack"></legend>
           <div id="backs" class="backs"></div>
         </fieldset>
         <div class="dialog-end">
           <p id="stats" class="note"></p>
-          <button class="button primary" type="submit" data-i18n="done">Done</button>
+          <button class="button primary" type="submit" data-i18n="done"></button>
         </div>
       </form>
     </dialog>
 
     <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
-      <h2 id="help-title" data-i18n="howToPlay">How to play</h2>
+      <h2 id="help-title" data-i18n="howToPlay"></h2>
       <section class="rule">
         <div class="example" data-cards="0 1 2 12" aria-hidden="true"></div>
         <div>
-          <h3 data-i18n="topTitle">Top slots</h3>
-          <p data-i18n="topText">One suit in each, from ace up to king. Fill all four and you win.</p>
+          <h3 data-i18n="topTitle"></h3>
+          <p data-i18n="topText"></p>
         </div>
       </section>
       <section class="rule">
         <div class="example column" data-cards="51 11 23 35" aria-hidden="true"></div>
         <div>
-          <h3 data-i18n="columnTitle">Columns</h3>
-          <p data-i18n="columnText">Go down by one and swap between red and black, like a red 6 on a black 7. Hearts and diamonds are red, clubs and spades are black.</p>
+          <h3 data-i18n="columnTitle"></h3>
+          <p data-i18n="columnText"></p>
         </div>
       </section>
       <ul>
-        <li data-i18n="ruleKing">Empty columns only take kings</li>
-        <li data-i18n="ruleDraw">You can only play the front card of the ones you've drawn</li>
-        <li data-i18n="ruleDeck">You can go through the deck as often as you want</li>
+        <li data-i18n="ruleKing"></li>
+        <li data-i18n="ruleDraw"></li>
+        <li data-i18n="ruleDeck"></li>
       </ul>
-      <h3 data-i18n="controls">Controls</h3>
+      <h3 data-i18n="controls"></h3>
       <dl class="help-mouse">
-        <dt data-i18n="move">Move</dt><dd data-i18n="moveMouse">Drag a card, or click it and then click where you want it</dd>
-        <dt data-i18n="toTop">Send to the top</dt><dd data-i18n="toTopMouse">Double-click a card</dd>
-        <dt data-i18n="allUp">Send all you can</dt><dd data-i18n="allUpKeys">Right-click anywhere, or press A</dd>
-        <dt data-i18n="draw">Draw</dt><dd data-i18n="drawMouse">Click the deck, or press D or Space</dd>
-        <dt data-i18n="undoHint">Undo, hint</dt><dd data-i18n="undoHintKeys">U or Ctrl+Z, H</dd>
-        <dt data-i18n="newGame">New game</dt><dd>N</dd>
-        <dt data-i18n="keyboard">Without a mouse</dt><dd data-i18n="keyboardKeys">Arrow keys, Enter to pick up and put down, F for the top</dd>
+        <dt data-i18n="move"></dt><dd data-i18n="moveMouse"></dd>
+        <dt data-i18n="toTop"></dt><dd data-i18n="toTopMouse"></dd>
+        <dt data-i18n="allUp"></dt><dd data-i18n="allUpKeys"></dd>
+        <dt data-i18n="draw"></dt><dd data-i18n="drawMouse"></dd>
+        <dt data-i18n="undoHint"></dt><dd data-i18n="undoHintKeys"></dd>
+        <dt data-i18n="newGame"></dt><dd>N</dd>
+        <dt data-i18n="keyboard"></dt><dd data-i18n="keyboardKeys"></dd>
       </dl>
       <dl class="help-touch">
-        <dt data-i18n="move">Move</dt><dd data-i18n="moveTouch">Drag a card, or tap it and then tap where you want it</dd>
-        <dt data-i18n="toTop">Send to the top</dt><dd data-i18n="toTopTouch">Double-tap a card</dd>
-        <dt data-i18n="draw">Draw</dt><dd data-i18n="drawTouch">Tap the deck</dd>
+        <dt data-i18n="move"></dt><dd data-i18n="moveTouch"></dd>
+        <dt data-i18n="toTop"></dt><dd data-i18n="toTopTouch"></dd>
+        <dt data-i18n="draw"></dt><dd data-i18n="drawTouch"></dd>
       </dl>
-      <p class="note" data-i18n="toColumn">If a card can't go to the top yet, it goes to a column where it fits.</p>
+      <p class="note" data-i18n="toColumn"></p>
       <form method="dialog" class="dialog-end">
         <p class="note version">Build: {{ versions.solitaire }}</p>
-        <button class="button primary" type="submit" autofocus data-i18n="gotIt">Got it</button>
+        <button class="button primary" type="submit" autofocus data-i18n="gotIt"></button>
       </form>
     </dialog>
 

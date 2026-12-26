@@ -13,21 +13,21 @@
     <!-- Down here on purpose, in the head it keeps the screen black until it's loaded -->
     <x-css src="/games/squarepuzzle/style.css"/>
     <header class="bar">
-      <h1 class="bar-title" data-i18n="title">Square Puzzle</h1>
+      <h1 class="bar-title" data-i18n="title"></h1>
       <div class="actions">
-        <button id="shuffle" class="button" type="button" data-i18n="shuffle">Shuffle</button>
+        <button id="shuffle" class="button" type="button" data-i18n="shuffle"></button>
       </div>
       <div class="status">
-        <button id="timer" class="button timer" type="button" data-i18n-label="resetTimer" aria-label="Reset timer" aria-haspopup="dialog">0:00</button>
+        <button id="timer" class="button timer" type="button" data-i18n-label="resetTimer" aria-haspopup="dialog">0:00</button>
       </div>
       <div class="more">
         <div id="language" class="language">
-          <button id="language-button" class="button language-button" type="button" data-i18n-label="language" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
+          <button id="language-button" class="button language-button" type="button" data-i18n-label="language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
             <img id="language-flag" src="/games/shared/flags/en-gb.svg" alt="" width="28" height="20">
           </button>
-          <ul id="language-menu" class="language-menu" role="menu" data-i18n-label="language" aria-label="Language" hidden></ul>
+          <ul id="language-menu" class="language-menu" role="menu" data-i18n-label="language" hidden></ul>
         </div>
-        <button id="help" class="button icon-button icon-help" type="button" data-i18n-label="howToPlay" aria-label="How to play" title="How to play" aria-haspopup="dialog"></button>
+        <button id="help" class="button icon-button icon-help" type="button" data-i18n-label="howToPlay" title aria-haspopup="dialog"></button>
       </div>
     </header>
 
@@ -35,46 +35,46 @@
 
     <div id="win" class="win" role="status">
       <div class="win-text">
-        <strong data-i18n="solved">Solved!</strong>
-        <span><span data-i18n="madeIn">Square made in</span> <span id="win-time">0:00</span></span>
+        <strong data-i18n="solved"></strong>
+        <span><span data-i18n="madeIn"></span> <span id="win-time">0:00</span></span>
       </div>
-      <button id="again" class="button primary" type="button" data-i18n="playAgain">Play again</button>
+      <button id="again" class="button primary" type="button" data-i18n="playAgain"></button>
     </div>
 
     <dialog id="reset-dialog" class="dialog" aria-labelledby="reset-title">
-      <h2 id="reset-title" data-i18n="resetTitle">Reset?</h2>
-      <p data-i18n="resetText">Are you sure you want to reset? The timer goes back to 0:00 and the pieces get shuffled.</p>
+      <h2 id="reset-title" data-i18n="resetTitle"></h2>
+      <p data-i18n="resetText"></p>
       <form method="dialog">
-        <button class="button" type="submit" value="cancel" autofocus data-i18n="cancel">Cancel</button>
-        <button class="button primary" type="submit" value="reset" data-i18n="reset">Reset</button>
+        <button class="button" type="submit" value="cancel" autofocus data-i18n="cancel"></button>
+        <button class="button primary" type="submit" value="reset" data-i18n="reset"></button>
       </form>
     </dialog>
 
     <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
-      <h2 id="help-title" data-i18n="howToPlay">How to play</h2>
-      <p data-i18n="goal">Fit all six pieces together into one square.</p>
+      <h2 id="help-title" data-i18n="howToPlay"></h2>
+      <p data-i18n="goal"></p>
       <ul>
-        <li data-i18n="ruleSquare">It has to be a square, not a rectangle</li>
-        <li data-i18n="ruleEvery">Every piece has to be used</li>
-        <li data-i18n="ruleTurn">Pieces can be rotated and flipped however you like</li>
-        <li data-i18n="ruleGaps">There can't be any gaps</li>
-        <li data-i18n="ruleOverlap">Pieces can't overlap each other</li>
-        <li data-i18n="ruleGrain">The wood grain doesn't have to line up</li>
+        <li data-i18n="ruleSquare"></li>
+        <li data-i18n="ruleEvery"></li>
+        <li data-i18n="ruleTurn"></li>
+        <li data-i18n="ruleGaps"></li>
+        <li data-i18n="ruleOverlap"></li>
+        <li data-i18n="ruleGrain"></li>
       </ul>
-      <h3 data-i18n="controls">Controls</h3>
+      <h3 data-i18n="controls"></h3>
       <dl class="help-mouse">
-        <dt data-i18n="move">Move</dt><dd data-i18n="drag">Drag a piece</dd>
-        <dt data-i18n="rotate">Rotate</dt><dd data-i18n="rotateMouse">Scroll over it, or press R</dd>
-        <dt data-i18n="flip">Flip</dt><dd data-i18n="flipMouse">Double-click it, or press F</dd>
+        <dt data-i18n="move"></dt><dd data-i18n="drag"></dd>
+        <dt data-i18n="rotate"></dt><dd data-i18n="rotateMouse"></dd>
+        <dt data-i18n="flip"></dt><dd data-i18n="flipMouse"></dd>
       </dl>
       <dl class="help-touch">
-        <dt data-i18n="move">Move</dt><dd data-i18n="drag">Drag a piece</dd>
-        <dt data-i18n="rotate">Rotate</dt><dd data-i18n="rotateTouch">Twist it with two fingers</dd>
-        <dt data-i18n="flip">Flip</dt><dd data-i18n="flipTouch">Double-tap it</dd>
+        <dt data-i18n="move"></dt><dd data-i18n="drag"></dd>
+        <dt data-i18n="rotate"></dt><dd data-i18n="rotateTouch"></dd>
+        <dt data-i18n="flip"></dt><dd data-i18n="flipTouch"></dd>
       </dl>
       <form method="dialog">
         <p class="note version">Build: {{ versions.squarepuzzle }}</p>
-        <button class="button primary" type="submit" autofocus data-i18n="gotIt">Got it</button>
+        <button class="button primary" type="submit" autofocus data-i18n="gotIt"></button>
       </form>
     </dialog>
 
