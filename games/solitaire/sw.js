@@ -1,6 +1,6 @@
 const GAME = "solitaire"
-const VERSION = "ab1e0925"
-const FILES = ["/games/solitaire/","/games/solitaire/logo.png?v=1","/games/solitaire/style.css?v=bdd2c259","/games/shared/offline.js?v=85280bc1","/games/shared/loading.js?v=edede0ae","/games/shared/language.js?v=c5f2a447","/games/solitaire/i18n.js?v=ef60b87c","/games/solitaire/rules.js?v=b6643c64","/games/solitaire/script.js?v=68c5d699","/games/solitaire/backs.webp","/games/solitaire/cards-classic-large.webp","/games/solitaire/cards-classic.webp","/games/solitaire/cards-standard-large.webp","/games/solitaire/cards-standard.webp","/games/solitaire/grass.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg","/games/shared/icons/close.svg","/games/shared/icons/help.svg","/games/shared/icons/settings.svg"]
+const VERSION = "a0f7fdf8"
+const FILES = ["/games/solitaire/","/games/solitaire/logo.png?v=1","/games/solitaire/style.css?v=bdd2c259","/games/shared/offline.js?v=85280bc1","/games/shared/loading.js?v=edede0ae","/games/shared/language.js?v=c5f2a447","/games/solitaire/i18n.js?v=ef60b87c","/games/solitaire/rules.js?v=c15db9ff","/games/solitaire/script.js?v=3d75ac4a","/games/solitaire/backs.webp","/games/solitaire/cards-classic-large.webp","/games/solitaire/cards-classic.webp","/games/solitaire/cards-standard-large.webp","/games/solitaire/cards-standard.webp","/games/solitaire/grass.webp","/games/shared/flags/en-gb.svg","/games/shared/flags/es-es.svg","/games/shared/flags/nb-no.svg","/games/shared/icons/close.svg","/games/shared/icons/help.svg","/games/shared/icons/settings.svg"]
 
 // apps.js puts GAME, VERSION and FILES on top
 const PREFIX = `${GAME}-`

@@ -363,6 +363,8 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   // The early search can give up, so not finding anything doesn't mean you're saved
   if (!stuck && !options.early) toldStuck = false
   if (!stuck || toldStuck) return
+  // No spoilers, let them see for themselves that the deck is useless
+  if (!options.early && !sawDeck(game, undos)) return
   if (press || document.querySelector("dialog[open]")) return
   toldStuck = true
   $("stuck-keep").hidden = !options.early
