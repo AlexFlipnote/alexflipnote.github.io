@@ -157,6 +157,10 @@ body {
 // Three buttons don't fit in the small one
 .dialog.stuck:not(:has(#stuck-keep[hidden])) { width: 30rem; }
 
+// Shares the row with Done
+.dialog #stats { align-self: center; margin: 0 auto 0 0; padding-right: 1rem; }
+#stats + .button { align-self: center; flex: none; }
+
 .with-tip { position: relative; }
 
 .choice {
