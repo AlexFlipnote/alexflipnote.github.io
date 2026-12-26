@@ -142,12 +142,6 @@ function measure() {
   slots.forEach((el, pile) => { el.style.transform = `translate(${at[pile][0]}px, ${at[pile][1]}px)` })
 }
 
-// The stuck popup sits at the bottom, so the columns squeeze in above it
-function hiddenBelow() {
-  const popup = $("stuck-dialog")
-  return popup.open ? Math.max(0, board.getBoundingClientRect().bottom - popup.getBoundingClientRect().top) : 0
-}
-
 function places(pile) {
   const { w, h, H, gap, side, at, snap } = layout
   const [x, y] = at[pile]
@@ -166,7 +160,7 @@ function places(pile) {
 
   const down = game.down[pile - COLUMNS[0]]
   const up = Math.max(0, list.length - down - 1)
-  const room = H - y - h - 6 - hiddenBelow()
+  const room = H - y - h - 6
   const wanted = down * h * 0.12 + up * h * 0.31
   // Long columns get squished, face down cards first since nobody reads those
   let downStep = h * 0.12
@@ -369,7 +363,6 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   toldStuck = true
   $("stuck-keep").hidden = !options.early
   $("stuck-dialog").showModal()
-  render()
 }
 
 // Boards we already sent them back to
@@ -926,7 +919,6 @@ $("new-dialog").addEventListener("close", () => {
 $("stuck-dialog").addEventListener("close", () => {
   const { returnValue } = $("stuck-dialog")
   $("stuck-dialog").returnValue = ""
-  render()
   if (returnValue === "back") goBack()
   if (returnValue === "new") start()
   if (returnValue === "same") start(firstDeck)
