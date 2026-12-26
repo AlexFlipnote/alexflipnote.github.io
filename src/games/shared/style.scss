@@ -376,7 +376,7 @@ body {
 .note { font-size: .9rem; opacity: .85; }
 
 // Shares the row with the button
-.dialog .version { align-self: center; font-size: .75rem; margin: 0 auto 0 0; opacity: .6; }
+.dialog .version { align-self: flex-end; font-size: .75rem; line-height: 1; margin: 0 auto 0 0; opacity: .6; }
 
 fieldset {
   border: 0;
