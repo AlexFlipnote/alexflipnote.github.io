@@ -247,8 +247,8 @@ body {
   .button { flex: none; }
   &[hidden] { display: none; }
 
-  // The others want to be down here too
-  &:not([hidden]) ~ :is(.toast, .skip) { margin-bottom: 4.25rem; }
+  // The skip button wants to be down here too
+  &:not([hidden]) ~ .skip { margin-bottom: 4.25rem; }
 
   @media (max-width: 900px) {
     &:has(~ .win.shown) { display: none; }
@@ -258,32 +258,6 @@ body {
     left: .75rem;
     margin: 0 auto;
     right: .75rem;
-  }
-}
-
-.toast {
-  background: var(--panel-deep);
-  border-radius: 6px;
-  bottom: calc(1.25rem + env(safe-area-inset-bottom));
-  left: 50%;
-  margin: 0;
-  max-width: calc(100vw - 3rem);
-  opacity: 0;
-  padding: .6rem 1rem;
-  pointer-events: none;
-  position: fixed;
-  text-align: center;
-  transform: translate(-50%, .75rem);
-  transition: opacity .2s ease, transform .2s ease, visibility 0s .2s;
-  visibility: hidden;
-  width: max-content;
-  z-index: 11;
-
-  &.shown {
-    opacity: 1;
-    transform: translate(-50%, 0);
-    transition: opacity .2s ease, transform .2s ease;
-    visibility: visible;
   }
 }
 
@@ -428,7 +402,3 @@ legend {
 }
 
 fieldset > .note { margin: .4rem 0 0; }
-
-@media (prefers-reduced-motion: reduce) {
-  .toast { transition: none; }
-}

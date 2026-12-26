@@ -420,11 +420,15 @@ async function sendAll(withStock = false) {
 
 function hint() {
   if (busy || isWon(game)) return
-  const found = findHint(game)
+  let found = findHint(game)
   if (!found) {
-    if (!toldStuck) return toast(t("noHint"))
-    toldStuck = false
-    return lookIfStuck(0)
+    found = lastResort(game)
+    // Tell them again if it really is over
+    if (toldStuck || !found) {
+      toldStuck = false
+      lookIfStuck(0)
+    }
+    if (!found) return
   }
   selected = null
   cursor = null
@@ -505,13 +509,6 @@ setInterval(() => {
 const pileName = (pile) => (pile >= COLUMNS[0] ? t("column", { n: pile - COLUMNS[0] + 1 }) : t(pile === STOCK ? "deck" : pile === WASTE ? "drawn" : "theTop"))
 
 function say(text) { $("live").textContent = sentence(text) }
-
-function toast(text) {
-  $("toast").textContent = text
-  $("toast").classList.add("shown")
-  clearTimeout(toast.timer)
-  toast.timer = setTimeout(() => $("toast").classList.remove("shown"), 3000)
-}
 
 // Mouse and touch
 

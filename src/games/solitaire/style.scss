@@ -56,7 +56,6 @@ body {
     top: calc(2.9rem + 3px + env(safe-area-inset-top));
   }
 
-  .toast,
   .update,
   .skip { bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }

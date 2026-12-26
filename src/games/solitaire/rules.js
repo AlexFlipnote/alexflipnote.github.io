@@ -152,6 +152,19 @@ function findHint(state) {
   }
 }
 
+// Nothing good left, so the deck, or any move at all if that's empty too. Undefined means there's really nothing
+function lastResort(state) {
+  if (state.piles[STOCK].length || state.piles[WASTE].length) return "draw"
+  for (const from of [...COLUMNS, ...FOUNDATIONS]) {
+    for (let index = 0; index < state.piles[from].length; index++) {
+      // Kings that already have their own column can stay there
+      if (index === 0 && from >= COLUMNS[0] && rankOf(state.piles[from][0]) === 12) continue
+      const to = COLUMNS.find((c) => canMove(state, from, index, c))
+      if (to !== undefined) return [from, index, to]
+    }
+  }
+}
+
 // The board as the searches want it. Waste and stock are one long line, turned over up to at
 const boardOf = (state) => ({
   columns: COLUMNS.map((pile, i) => ({ down: state.piles[pile].slice(0, state.down[i]), up: state.piles[pile].slice(state.down[i]) })),
