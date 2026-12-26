@@ -847,25 +847,48 @@ function stopCascade() {
   $("cascade").hidden = true
 }
 
-// Localhost only, nice try. cheat() wins, cheat(3) leaves three cards. Doesn't touch your stats
-if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) window.cheat = (left = 0) => {
-  const count = Math.max(0, Math.min(COLUMNS.length, Math.floor(left) || 0))
-  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close())
-  stopCascade()
+// Everything sent up, except the last few if you want some left
+function winningPiles(left) {
   const piles = Array.from({ length: 13 }, () => [])
   for (let i = 0; i < 52; i++) {
     const card = (i % 4) * 13 + Math.floor(i / 4)
-    piles[i < 52 - count ? FOUNDATIONS[i % 4] : COLUMNS[51 - i]].push(card)
+    piles[i < 52 - left ? FOUNDATIONS[i % 4] : COLUMNS[51 - i]].push(card)
   }
-  game = { piles, down: COLUMNS.map(() => 0), fan: 0, draw: options.draw, cheated: true }
+  return piles
+}
+
+// Up to 5 is done, the 6s are buried, and kings and 10s in front don't fit on anything
+function losingPiles() {
+  const piles = Array.from({ length: 13 }, () => [])
+  const front = [12, 9, 25, 22, 38, 35, 51]
+  for (let i = 0; i < 52; i++) {
+    const card = (i % 4) * 13 + Math.floor(i / 4)
+    if (i < 20) piles[FOUNDATIONS[i % 4]].push(card)
+    else if (!front.includes(card)) piles[COLUMNS[i % 7]].push(card)
+  }
+  front.forEach((card, i) => piles[COLUMNS[i]].push(card))
+  return piles
+}
+
+// Localhost only, nice try. debug("win"), debug("win", 3) leaves three cards, debug("lose"). Doesn't touch your stats
+if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) window.debug = (what, left = 0) => {
+  if (!["win", "lose"].includes(what)) return 'debug("win"), debug("win", 3) or debug("lose")'
+  const lose = what === "lose"
+  const count = Math.max(0, Math.min(COLUMNS.length, Math.floor(left) || 0))
+  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close())
+  stopCascade()
+  const piles = lose ? losingPiles() : winningPiles(count)
+  game = { piles, down: COLUMNS.map((c) => (lose ? piles[c].length - 1 : 0)), fan: 0, draw: options.draw, cheated: true }
   undos = []
   selected = null
   cursor = null
   busy = false
+  toldStuck = false
   render()
   save()
   if (isWon(game)) win()
-  return count ? `${count} to go` : "You cheater!"
+  if (lose) lookIfStuck()
+  return lose ? "Oh no, anyway" : count ? `${count} to go` : "You cheater!"
 }
 
 // Buttons and options
