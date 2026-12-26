@@ -25,7 +25,7 @@ const COLOURS = ["#14bae4", "#d4af37", "#fff3d6"]
 const DOUBLE_TAP_MS = 350
 const STEPS = 360 / ROTATE_STEP
 const FLIP_COST = 4
-const HINT_SEEN_KEY = "squarepuzzle-hint-seen"
+const HELP_SEEN_KEY = "squarepuzzle-hint-seen"
 
 function signedArea(pts) {
   let sum = 0
@@ -282,7 +282,6 @@ function start() {
   const timerEl = document.getElementById("timer")
   const winEl = document.getElementById("win")
   const winTime = document.getElementById("win-time")
-  const hintEl = document.getElementById("hint")
 
   let scale = 1
   let view = { w: 1, h: 1, top: 0, left: 0, right: 1, bottom: 1 }
@@ -291,7 +290,6 @@ function start() {
   document.body.append(safeArea)
   let grab = null
   let lastTap = null
-  let lastPiece = null
   let mouse = null
   let solved = false
   let startedAt = null
@@ -438,7 +436,7 @@ function start() {
     )
   }
 
-  function fit(piece, floor) {
+  function fit(piece) {
     const pts = world(piece)
     const pad = 0.1
     const minX = Math.min(...pts.map((p) => p[0]))
@@ -446,14 +444,12 @@ function start() {
     const minY = Math.min(...pts.map((p) => p[1]))
     const maxY = Math.max(...pts.map((p) => p[1]))
     piece.x += Math.max(0, view.left + pad - minX) - Math.max(0, maxX - (view.right - pad))
-    piece.y += Math.max(0, view.top + pad - minY) - Math.max(0, maxY - (floor - pad))
+    piece.y += Math.max(0, view.top + pad - minY) - Math.max(0, maxY - (view.bottom - pad))
   }
 
   function shuffle() {
     clearCelebration()
     if (solved) resetTimer()
-    lastPiece = null
-    // Has to go first, a solved board hides the hint and then there's nothing to measure
     svg.classList.remove("solved")
     scramble(mirrors).forEach((state, i) => {
       pieces[i].angle = normalise(state.turn * ROTATE_STEP)
@@ -462,14 +458,13 @@ function start() {
     pieces.forEach(regrain)
     const order = [...pieces].sort((a, b) => Math.abs(signedArea(b.local)) - Math.abs(signedArea(a.local)))
     const placed = []
-    const floor = hintEl.offsetHeight ? hintEl.getBoundingClientRect().top / scale : view.bottom
     for (const piece of order) {
       piece.squash = 1
       let best = null
       for (let attempt = 0; attempt < 300; attempt++) {
         piece.x = view.left + Math.random() * (view.right - view.left)
-        piece.y = view.top + Math.random() * (floor - view.top)
-        fit(piece, floor)
+        piece.y = view.top + Math.random() * (view.bottom - view.top)
+        fit(piece)
         const poly = world(piece)
         const covered = placed.reduce((sum, other) => sum + overlapArea(poly, other), 0)
         if (!best || covered < best.covered) best = { covered, x: piece.x, y: piece.y }
@@ -886,30 +881,18 @@ function start() {
     requestAnimationFrame(step)
   }
 
-  function hideHint() {
-    if (hintEl.hidden) return
-    hintEl.hidden = true
+  function helpSeen() {
     try {
-      localStorage.setItem(HINT_SEEN_KEY, "true")
-    } catch {
-      // Private mode says no, so they'll see it again. Oh well
-    }
-  }
-
-  function hintSeen() {
-    try {
-      return localStorage.getItem(HINT_SEEN_KEY) === "true"
+      return localStorage.getItem(HELP_SEEN_KEY) === "true"
     } catch {
       return false
     }
   }
 
-  function hintPiece() {
-    // The big ones are also the only ones where a flip does anything, how convenient
-    const big = pieces.filter((_, i) => mirrors[i] === null)
-    lastPiece ??= big[Math.floor(Math.random() * big.length)]
-    raise(lastPiece)
-    return lastPiece
+  function showHelp() {
+    helpDialog.showModal()
+    // "Got it" gets the focus and drags the scroll down past all the rules
+    helpDialog.scrollTop = 0
   }
 
   function toUnits(e) {
@@ -948,7 +931,6 @@ function start() {
     }
     grip()
     svg.setPointerCapture(e.pointerId)
-    lastPiece = piece
     raise(piece)
     lift(piece, true)
     startTimer()
@@ -999,7 +981,6 @@ function start() {
     if (lastTap?.piece === piece && now - lastTap.time < DOUBLE_TAP_MS) {
       lastTap = null
       flip(piece)
-      hideHint()
       return
     }
     lastTap = { piece, time: now }
@@ -1036,17 +1017,20 @@ function start() {
     const piece = grab?.piece ?? (mouse && pieceFrom(document.elementFromPoint(mouse.x, mouse.y)))
     if (!piece) return
     const key = e.key.toLowerCase()
-    lastPiece = piece
     if (key === "r") rotate(piece, e.shiftKey ? -ROTATE_STEP : ROTATE_STEP)
-    else if (key === "f") {
-      flip(piece)
-      hideHint()
-    }
+    else if (key === "f") flip(piece)
   })
 
   const helpDialog = document.getElementById("help-dialog")
   const resetDialog = document.getElementById("reset-dialog")
-  document.getElementById("help").addEventListener("click", () => helpDialog.showModal())
+  document.getElementById("help").addEventListener("click", showHelp)
+  helpDialog.addEventListener("close", () => {
+    try {
+      localStorage.setItem(HELP_SEEN_KEY, "true")
+    } catch {
+      // Private mode says no, so they'll see it again. Oh well
+    }
+  })
   timerEl.addEventListener("click", () => {
     // Escape keeps the last answer for some reason, so clear it
     resetDialog.returnValue = ""
@@ -1067,19 +1051,12 @@ function start() {
     if (resetDialog.returnValue === "reset") restart()
   })
 
-  document.getElementById("hint-rotate").addEventListener("click", () => {
-    if (!solved) rotate(hintPiece(), ROTATE_STEP)
-  })
-  document.getElementById("hint-flip").addEventListener("click", () => {
-    if (!solved) flip(hintPiece())
-  })
-  document.getElementById("hint-close").addEventListener("click", hideHint)
   document.getElementById("shuffle").addEventListener("click", shuffle)
   document.getElementById("again").addEventListener("click", restart)
   window.addEventListener("resize", resize)
 
-  hintEl.hidden = hintSeen()
   resize()
   shuffle()
   showBoard([GRAIN.src, "/games/squarepuzzle/table.webp"])
+  if (!helpSeen()) showHelp()
 }
