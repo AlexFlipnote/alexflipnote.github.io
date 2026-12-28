@@ -165,19 +165,29 @@ function lastResort(state) {
   }
 }
 
+// Cards as text, one character each. Way above the counts, so the two can't be mixed up
+const textOf = (cards) => String.fromCharCode(...cards.map((card) => card + 100))
+
+// Moves only touch a column or two, so each one carries its own bit of the key instead of making it all over again
+const columnOf = (down, up) => ({ down, up, key: String.fromCharCode(down.length) + textOf(up) })
+
 // The board as the searches want it. Waste and stock are one long line, turned over up to at
-const boardOf = (state) => ({
-  columns: COLUMNS.map((pile, i) => ({ down: state.piles[pile].slice(0, state.down[i]), up: state.piles[pile].slice(state.down[i]) })),
-  tops: [0, 1, 2, 3].map((suit) => state.piles[FOUNDATIONS.find((f) => state.piles[f].length && suitOf(state.piles[f][0]) === suit)]?.length ?? 0),
-  deck: [...state.piles[WASTE], ...[...state.piles[STOCK]].reverse()],
-  at: state.piles[WASTE].length,
-  flipped: false
-})
+function boardOf(state) {
+  const deck = [...state.piles[WASTE], ...[...state.piles[STOCK]].reverse()]
+  return {
+    columns: COLUMNS.map((pile, i) => columnOf(state.piles[pile].slice(0, state.down[i]), state.piles[pile].slice(state.down[i]))),
+    tops: [0, 1, 2, 3].map((suit) => state.piles[FOUNDATIONS.find((f) => state.piles[f].length && suitOf(state.piles[f][0]) === suit)]?.length ?? 0),
+    deck,
+    deckKey: textOf(deck),
+    at: state.piles[WASTE].length,
+    flipped: false
+  }
+}
 
 // Same columns in another order is the same shit, don't check it twice. Same for the deck if turning it over gets you there
-function boardKey({ columns, tops, deck, at }, draw) {
+function boardKey({ columns, tops, deck, deckKey, at }, draw) {
   const from = at === deck.length || at % draw === 0 ? 0 : at
-  return `${columns.map((c) => `${c.down.length}:${c.up}`).sort().join("|")}/${tops}/${deck}/${from}`
+  return columns.map((c) => c.key).sort().join("") + String.fromCharCode(tops[0], tops[1], tops[2], tops[3], from) + deckKey
 }
 
 // Nothing face down and no deck left, the rest plays itself
@@ -198,54 +208,64 @@ function sawDeck(state, undos) {
   return [...stopsFrom(state.piles[WASTE].length, state.piles[STOCK].length + state.piles[WASTE].length, state.draw)].every((at) => seen.has(at))
 }
 
+// Like .with(), but that one is too new for old phones
+function swapped(list, i, value) {
+  const next = list.slice()
+  next[i] = value
+  return next
+}
+
 // Every board you can get to from this one, roughly worst to best
 function nextBoards(s, draw) {
+  const { columns, tops, deck, deckKey, at } = s
   const found = []
-  const add = (change) => {
-    const next = { columns: [...s.columns], tops: [...s.tops], deck: s.deck, at: s.at, flipped: false }
-    change(next)
-    next.columns.forEach(({ down, up }, i) => {
-      if (up.length || !down.length) return
-      next.columns[i] = { down: down.slice(0, -1), up: [last(down)] }
-      next.flipped = true
-    })
-    found.push(next)
+  const add = (columns, tops, flipped = false) => found.push({ columns, tops, deck, deckKey, at, flipped })
+  const addPlayed = (n, columns, tops) => found.push({ columns, tops, deck: deck.filter((_, i) => i !== n), deckKey: deckKey.slice(0, n) + deckKey.slice(n + 1), at: n, flipped: false })
+
+  const goesUp = (card) => tops[suitOf(card)] === rankOf(card)
+  const count = (suit, by) => swapped(tops, suit, tops[suit] + by)
+  const give = (to, i, cards) => swapped(to, i, columnOf(to[i].down, [...to[i].up, ...cards]))
+  const flips = (i, index) => !index && columns[i].down.length > 0
+  const take = (i, index) => {
+    const { down, up } = columns[i]
+    return swapped(columns, i, flips(i, index) ? columnOf(down.slice(0, -1), [last(down)]) : columnOf(down, up.slice(0, index)))
   }
-  const goesUp = (card) => s.tops[suitOf(card)] === rankOf(card)
-  const fits = (card, { up }) => (up.length ? isRed(last(up)) !== isRed(card) && rankOf(card) === rankOf(last(up)) - 1 : rankOf(card) === 12)
-  const take = (n, i, index) => { n.columns[i] = { down: n.columns[i].down, up: n.columns[i].up.slice(0, index) } }
-  const give = (n, i, cards) => { n.columns[i] = { down: n.columns[i].down, up: [...n.columns[i].up, ...cards] } }
   const targets = (card) => {
-    const all = s.columns.flatMap((column, i) => (fits(card, column) ? [i] : []))
-    return rankOf(card) === 12 ? all.slice(0, 1) : all
+    const all = []
+    for (let i = 0; i < 7; i++) {
+      const { up } = columns[i]
+      if (!up.length) {
+        if (rankOf(card) === 12) return [i]
+      } else if (rankOf(last(up)) === rankOf(card) + 1 && isRed(last(up)) !== isRed(card)) all.push(i)
+    }
+    return all
   }
 
   // Nothing needs this card anymore, send it up and move on. Check all four suits, or it cries stuck too early
-  const safe = s.columns.findIndex(({ up }) => up.length && goesUp(last(up)) && s.tops.every((top) => top >= rankOf(last(up)) - 1))
+  const safe = columns.findIndex(({ up }) => up.length && goesUp(last(up)) && tops.every((top) => top >= rankOf(last(up)) - 1))
   if (safe >= 0) {
-    const { up } = s.columns[safe]
-    add((n) => { n.tops[suitOf(last(up))]++; take(n, safe, up.length - 1) })
+    const { up } = columns[safe]
+    add(take(safe, up.length - 1), count(suitOf(last(up)), 1), flips(safe, up.length - 1))
     return found
   }
 
   for (let suit = 0; suit < 4; suit++) {
-    if (!s.tops[suit]) continue
-    const card = suit * 13 + s.tops[suit] - 1
-    for (const j of targets(card)) add((n) => { n.tops[suit]--; give(n, j, [card]) })
+    if (!tops[suit]) continue
+    const card = suit * 13 + tops[suit] - 1
+    for (const j of targets(card)) add(give(columns, j, [card]), count(suit, -1))
   }
-  for (const at of stopsFrom(s.at, s.deck.length, draw)) {
-    if (!at) continue
-    const card = s.deck[at - 1]
-    const play = (change) => add((n) => { n.deck = s.deck.filter((_, i) => i !== at - 1); n.at = at - 1; change(n) })
-    for (const j of targets(card)) play((n) => give(n, j, [card]))
-    if (goesUp(card)) play((n) => { n.tops[suitOf(card)]++ })
+  for (const stop of stopsFrom(at, deck.length, draw)) {
+    if (!stop) continue
+    const card = deck[stop - 1]
+    for (const j of targets(card)) addPlayed(stop - 1, give(columns, j, [card]), tops)
+    if (goesUp(card)) addPlayed(stop - 1, columns, count(suitOf(card), 1))
   }
-  s.columns.forEach(({ down, up }, i) => up.forEach((card, index) => {
+  columns.forEach(({ down, up }, i) => up.forEach((card, index) => {
     // A king that's already at the bottom has nowhere better to be
     if (index || down.length || rankOf(card) !== 12) {
-      for (const j of targets(card)) add((n) => { take(n, i, index); give(n, j, up.slice(index)) })
+      for (const j of targets(card)) add(give(take(i, index), j, up.slice(index)), tops, flips(i, index))
     }
-    if (index === up.length - 1 && goesUp(card)) add((n) => { n.tops[suitOf(card)]++; take(n, i, index) })
+    if (index === up.length - 1 && goesUp(card)) add(take(i, index), count(suitOf(card), 1), flips(i, index))
   }))
   return found
 }
