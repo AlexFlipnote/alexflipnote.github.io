@@ -272,6 +272,63 @@ function* searchStuck(state, limit = 5000) {
   return true
 }
 
+// Face down counts too, or an old plan kicks in again after it already flipped the card
+const planKey = ({ piles, down }) => `${piles.join("|")}/${down}`
+
+// For when findHint sees nothing but a few moves together would flip a card or get one more up.
+// Gives a hint for each step, or findHint would just tell you to put it right back. Undefined if too much to try
+function* searchPlan(state, limit = 5000) {
+  const onTop = ({ tops }) => tops[0] + tops[1] + tops[2] + tops[3]
+  const start = boardOf(state)
+  const todo = [{ board: start, before: null }]
+  const seen = new Set([boardKey(start, state.draw)])
+  for (let i = 0; i < todo.length && seen.size <= limit; i++) {
+    yield
+    for (const board of nextBoards(todo[i].board, state.draw)) {
+      const key = boardKey(board, state.draw)
+      if (seen.has(key)) continue
+      seen.add(key)
+      const step = { board, key, before: todo[i] }
+      if (board.flipped || isSolved(board) || onTop(board) > onTop(start)) return planTo(state, step)
+      todo.push(step)
+    }
+  }
+}
+
+// The searches only know boards, so play it for real to find out which moves they were
+function planTo(state, end) {
+  const keys = []
+  for (let step = end; step.before; step = step.before) keys.unshift(step.key)
+  const plan = new Map()
+  const s = copy(state)
+  for (const key of keys) {
+    let found
+    for (let draws = 0; draws < 60; draws++) {
+      found = moveTo(s, key)
+      if (found) break
+      plan.set(planKey(s), "draw")
+      if (!drawCards(s)) return
+    }
+    if (!found) return
+    plan.set(planKey(s), found)
+    move(s, ...found)
+  }
+  return plan
+}
+
+function moveTo(state, key) {
+  for (const from of [WASTE, ...FOUNDATIONS, ...COLUMNS]) {
+    for (let index = 0; index < state.piles[from].length; index++) {
+      for (const to of [...FOUNDATIONS, ...COLUMNS]) {
+        if (!canMove(state, from, index, to)) continue
+        const after = copy(state)
+        move(after, from, index, to)
+        if (boardKey(boardOf(after), state.draw) === key) return [from, index, to]
+      }
+    }
+  }
+}
+
 // Always the most promising board first. True means it can be won, false means it can't, undefined means it gave up looking
 function* searchWin(state, limit = 1000) {
   const score = ({ columns, tops, deck }) => 2 * (tops[0] + tops[1] + tops[2] + tops[3] - deck.length) - 5 * columns.reduce((sum, c) => sum + c.down.length, 0)

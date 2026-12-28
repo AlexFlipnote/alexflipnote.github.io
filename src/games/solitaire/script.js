@@ -424,9 +424,19 @@ async function sendAll(withStock = false) {
   render()
 }
 
-function hint() {
+let plan = new Map()
+
+async function hint() {
   if (busy || isWon(game)) return
-  let found = findHint(game)
+  let found = plan.get(planKey(game)) ?? findHint(game)
+  if (!found) {
+    const [playing, before] = [game, moves]
+    const current = () => game === playing && moves === before && !busy
+    const better = await inBites(searchPlan(copy(game)), current)
+    if (!current() || press || document.querySelector("dialog[open]")) return
+    if (better) plan = better
+    found = plan.get(planKey(game))
+  }
   if (!found) {
     found = lastResort(game)
     // Tell them again if it really is over
@@ -496,6 +506,7 @@ function start(deck = newDeck()) {
   toldStuck = false
   undone = false
   wentBackTo.clear()
+  plan.clear()
   lookIfStuck()
   findSpare()
 }
