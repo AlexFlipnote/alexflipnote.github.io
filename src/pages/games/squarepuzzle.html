@@ -51,31 +51,33 @@
     </dialog>
 
     <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
-      <h2 id="help-title" data-i18n="howToPlay"></h2>
-      <p data-i18n="goal"></p>
-      <ul>
-        <li data-i18n="ruleSquare"></li>
-        <li data-i18n="ruleEvery"></li>
-        <li data-i18n="ruleTurn"></li>
-        <li data-i18n="ruleGaps"></li>
-        <li data-i18n="ruleOverlap"></li>
-        <li data-i18n="ruleGrain"></li>
-      </ul>
-      <h3 data-i18n="controls"></h3>
-      <dl class="help-mouse">
-        <dt data-i18n="move"></dt><dd data-i18n="drag"></dd>
-        <dt data-i18n="rotate"></dt><dd data-i18n="rotateMouse"></dd>
-        <dt data-i18n="flip"></dt><dd data-i18n="flipMouse"></dd>
-      </dl>
-      <dl class="help-touch">
-        <dt data-i18n="move"></dt><dd data-i18n="drag"></dd>
-        <dt data-i18n="rotate"></dt><dd data-i18n="rotateTouch"></dd>
-        <dt data-i18n="flip"></dt><dd data-i18n="flipTouch"></dd>
-      </dl>
-      <form method="dialog">
-        <p class="note version">Build: {{ versions.squarepuzzle }}</p>
-        <button class="button primary" type="submit" autofocus data-i18n="gotIt"></button>
+      <form method="dialog" class="dialog-top">
+        <h2 id="help-title" data-i18n="howToPlay"></h2>
+        <button class="button icon-button icon-close" type="submit" data-i18n-label="close" title></button>
       </form>
+      <div class="dialog-body">
+        <p data-i18n="goal"></p>
+        <ul>
+          <li data-i18n="ruleSquare"></li>
+          <li data-i18n="ruleEvery"></li>
+          <li data-i18n="ruleTurn"></li>
+          <li data-i18n="ruleGaps"></li>
+          <li data-i18n="ruleOverlap"></li>
+          <li data-i18n="ruleGrain"></li>
+        </ul>
+        <h3 data-i18n="controls"></h3>
+        <dl class="help-mouse">
+          <dt data-i18n="move"></dt><dd data-i18n="drag"></dd>
+          <dt data-i18n="rotate"></dt><dd data-i18n="rotateMouse"></dd>
+          <dt data-i18n="flip"></dt><dd data-i18n="flipMouse"></dd>
+        </dl>
+        <dl class="help-touch">
+          <dt data-i18n="move"></dt><dd data-i18n="drag"></dd>
+          <dt data-i18n="rotate"></dt><dd data-i18n="rotateTouch"></dd>
+          <dt data-i18n="flip"></dt><dd data-i18n="flipTouch"></dd>
+        </dl>
+        <p class="note version">Build: {{ versions.squarepuzzle }}</p>
+      </div>
     </dialog>
 
     <svg id="board" class="board loading" xmlns="http://www.w3.org/2000/svg">

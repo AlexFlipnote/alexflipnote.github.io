@@ -891,8 +891,8 @@ function start() {
 
   function showHelp() {
     helpDialog.showModal()
-    // "Got it" gets the focus and drags the scroll down past all the rules
-    helpDialog.scrollTop = 0
+    // It remembers where you scrolled to last time
+    helpDialog.querySelector(".dialog-body").scrollTop = 0
   }
 
   function toUnits(e) {

@@ -89,8 +89,11 @@
     </dialog>
 
     <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
-      <h2 id="settings-title" data-i18n="options"></h2>
-      <form id="options" method="dialog">
+      <form method="dialog" class="dialog-top">
+        <h2 id="settings-title" data-i18n="options"></h2>
+        <button class="button icon-button icon-close" type="submit" data-i18n-label="close" title></button>
+      </form>
+      <form id="options" class="dialog-body" method="dialog">
         <fieldset>
           <legend data-i18n="drawFrom"></legend>
           <div class="choices">
@@ -142,54 +145,53 @@
           <legend data-i18n="cardBack"></legend>
           <div id="backs" class="backs"></div>
         </fieldset>
-        <div class="dialog-end">
-          <p id="stats" class="note"></p>
-          <button class="button primary" type="submit" data-i18n="done"></button>
-        </div>
+        <p id="stats" class="note"></p>
       </form>
     </dialog>
 
     <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
-      <h2 id="help-title" data-i18n="howToPlay"></h2>
-      <section class="rule">
-        <div class="example" data-cards="0 1 2 12" aria-hidden="true"></div>
-        <div>
-          <h3 data-i18n="topTitle"></h3>
-          <p data-i18n="topText"></p>
-        </div>
-      </section>
-      <section class="rule">
-        <div class="example column" data-cards="51 11 23 35" aria-hidden="true"></div>
-        <div>
-          <h3 data-i18n="columnTitle"></h3>
-          <p data-i18n="columnText"></p>
-        </div>
-      </section>
-      <ul>
-        <li data-i18n="ruleKing"></li>
-        <li data-i18n="ruleDraw"></li>
-        <li data-i18n="ruleDeck"></li>
-      </ul>
-      <h3 data-i18n="controls"></h3>
-      <dl class="help-mouse">
-        <dt data-i18n="move"></dt><dd data-i18n="moveMouse"></dd>
-        <dt data-i18n="toTop"></dt><dd data-i18n="toTopMouse"></dd>
-        <dt data-i18n="allUp"></dt><dd data-i18n="allUpKeys"></dd>
-        <dt data-i18n="draw"></dt><dd data-i18n="drawMouse"></dd>
-        <dt data-i18n="undoHint"></dt><dd data-i18n="undoHintKeys"></dd>
-        <dt data-i18n="newGame"></dt><dd>N</dd>
-        <dt data-i18n="keyboard"></dt><dd data-i18n="keyboardKeys"></dd>
-      </dl>
-      <dl class="help-touch">
-        <dt data-i18n="move"></dt><dd data-i18n="moveTouch"></dd>
-        <dt data-i18n="toTop"></dt><dd data-i18n="toTopTouch"></dd>
-        <dt data-i18n="draw"></dt><dd data-i18n="drawTouch"></dd>
-      </dl>
-      <p class="note" data-i18n="toColumn"></p>
-      <form method="dialog" class="dialog-end">
-        <p class="note version">Build: {{ versions.solitaire }}</p>
-        <button class="button primary" type="submit" autofocus data-i18n="gotIt"></button>
+      <form method="dialog" class="dialog-top">
+        <h2 id="help-title" data-i18n="howToPlay"></h2>
+        <button class="button icon-button icon-close" type="submit" data-i18n-label="close" title></button>
       </form>
+      <div class="dialog-body">
+        <section class="rule">
+          <div class="example" data-cards="0 1 2 12" aria-hidden="true"></div>
+          <div>
+            <h3 data-i18n="topTitle"></h3>
+            <p data-i18n="topText"></p>
+          </div>
+        </section>
+        <section class="rule">
+          <div class="example column" data-cards="51 11 23 35" aria-hidden="true"></div>
+          <div>
+            <h3 data-i18n="columnTitle"></h3>
+            <p data-i18n="columnText"></p>
+          </div>
+        </section>
+        <ul>
+          <li data-i18n="ruleKing"></li>
+          <li data-i18n="ruleDraw"></li>
+          <li data-i18n="ruleDeck"></li>
+        </ul>
+        <h3 data-i18n="controls"></h3>
+        <dl class="help-mouse">
+          <dt data-i18n="move"></dt><dd data-i18n="moveMouse"></dd>
+          <dt data-i18n="toTop"></dt><dd data-i18n="toTopMouse"></dd>
+          <dt data-i18n="allUp"></dt><dd data-i18n="allUpKeys"></dd>
+          <dt data-i18n="draw"></dt><dd data-i18n="drawMouse"></dd>
+          <dt data-i18n="undoHint"></dt><dd data-i18n="undoHintKeys"></dd>
+          <dt data-i18n="newGame"></dt><dd>N</dd>
+          <dt data-i18n="keyboard"></dt><dd data-i18n="keyboardKeys"></dd>
+        </dl>
+        <dl class="help-touch">
+          <dt data-i18n="move"></dt><dd data-i18n="moveTouch"></dd>
+          <dt data-i18n="toTop"></dt><dd data-i18n="toTopTouch"></dd>
+          <dt data-i18n="draw"></dt><dd data-i18n="drawTouch"></dd>
+        </dl>
+        <p class="note" data-i18n="toColumn"></p>
+        <p class="note version">Build: {{ versions.solitaire }}</p>
+      </div>
     </dialog>
 
     <x-js src="/games/shared/offline.js"/>

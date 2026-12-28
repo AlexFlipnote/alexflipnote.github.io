@@ -920,12 +920,13 @@ $("finish").addEventListener("click", () => sendAll(true))
 $("help").addEventListener("click", () => {
   showExamples()
   $("help-dialog").showModal()
-  // "Got it" gets the focus and drags the scroll down past all the rules
-  $("help-dialog").scrollTop = 0
+  // It remembers where you scrolled to last time
+  $("help-dialog").querySelector(".dialog-body").scrollTop = 0
 })
 $("settings").addEventListener("click", () => {
   showOptions()
   $("settings-dialog").showModal()
+  $("options").scrollTop = 0
 })
 // Might've just asked for the early warning
 $("settings-dialog").addEventListener("close", () => lookIfStuck())
