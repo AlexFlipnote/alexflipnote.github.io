@@ -1046,7 +1046,8 @@ function start() {
         e.clientX >= r.left && e.clientX <= r.right &&
         e.clientY >= r.top && e.clientY <= r.bottom
       )
-      if (!inside) dialog.close()
+      // Pressing Enter on a button counts as a click in the top left corner, so check the target too
+      if (e.target === dialog && !inside) dialog.close()
     })
   }
   resetDialog.addEventListener("close", () => {
