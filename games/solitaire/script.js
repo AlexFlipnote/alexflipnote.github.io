@@ -368,6 +368,11 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   gameOver = !options.early
   save()
   $("stuck-keep").hidden = !options.early
+  // Not over yet with the early warning, so no score
+  $("stuck-score").hidden = options.early
+  $("stuck-time").textContent = clock(seconds)
+  $("stuck-moves").textContent = moves
+  $("stuck-top").textContent = `${FOUNDATIONS.reduce((sum, f) => sum + game.piles[f].length, 0)}/52`
   $("stuck-dialog").showModal()
 }
 
@@ -695,10 +700,8 @@ document.addEventListener("keydown", (e) => {
 
 // Winning
 
-let retellWin = () => {}
 let skipCascade = null
 let redrawCascade = null
-document.addEventListener("language", () => retellWin())
 
 function win() {
   const record = statsFor(game.draw)
@@ -708,11 +711,11 @@ function win() {
     if (best) record.best = seconds
     store(STATS_KEY, stats)
   }
-  retellWin = () => {
-    const result = t("result", { time: clock(seconds), moves })
-    $("win-text").textContent = best && record.won > 1 ? t("fastestYet", { result }) : result
-  }
-  retellWin()
+  $("win-time").textContent = clock(seconds)
+  $("win-moves").textContent = moves
+  $("win-best").textContent = record.best === null ? "-" : clock(record.best)
+  // The first win is always the fastest, so that's not much of a record
+  $("win-record").hidden = !best || record.won < 2
   const won = game
   setTimeout(() => {
     if (game !== won) return
@@ -917,12 +920,13 @@ $("finish").addEventListener("click", () => sendAll(true))
 $("help").addEventListener("click", () => {
   showExamples()
   $("help-dialog").showModal()
-  // "Got it" gets the focus and drags the scroll down past all the rules
-  $("help-dialog").scrollTop = 0
+  // It remembers where you scrolled to last time
+  $("help-dialog").querySelector(".dialog-body").scrollTop = 0
 })
 $("settings").addEventListener("click", () => {
   showOptions()
   $("settings-dialog").showModal()
+  $("options").scrollTop = 0
 })
 // Might've just asked for the early warning
 $("settings-dialog").addEventListener("close", () => lookIfStuck())

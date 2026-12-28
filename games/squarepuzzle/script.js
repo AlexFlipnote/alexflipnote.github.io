@@ -891,8 +891,8 @@ function start() {
 
   function showHelp() {
     helpDialog.showModal()
-    // "Got it" gets the focus and drags the scroll down past all the rules
-    helpDialog.scrollTop = 0
+    // It remembers where you scrolled to last time
+    helpDialog.querySelector(".dialog-body").scrollTop = 0
   }
 
   function toUnits(e) {
@@ -1031,7 +1031,9 @@ function start() {
       // Private mode says no, so they'll see it again. Oh well
     }
   })
-  timerEl.addEventListener("click", () => {
+  document.getElementById("new").addEventListener("click", () => {
+    // Nothing to lose, so no need to ask
+    if (!startedAt || solved) return restart()
     // Escape keeps the last answer for some reason, so clear it
     resetDialog.returnValue = ""
     resetDialog.showModal()
@@ -1044,7 +1046,8 @@ function start() {
         e.clientX >= r.left && e.clientX <= r.right &&
         e.clientY >= r.top && e.clientY <= r.bottom
       )
-      if (!inside) dialog.close()
+      // Pressing Enter on a button counts as a click in the top left corner, so check the target too
+      if (e.target === dialog && !inside) dialog.close()
     })
   }
   resetDialog.addEventListener("close", () => {
