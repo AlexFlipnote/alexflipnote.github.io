@@ -118,6 +118,7 @@ body {
 
 .language {
   display: flex;
+  image-rendering: auto;
   position: relative;
 }
 
@@ -126,7 +127,7 @@ body {
   display: flex;
   padding: 0 .45rem;
 
-  img { display: block; height: 20px; width: 28px; }
+  img { display: block; height: 1.6rem; width: 1.6rem; }
 }
 
 .language-menu {
@@ -162,7 +163,7 @@ body {
     &[aria-checked="true"] { background: var(--panel-deep); font-weight: bold; }
   }
 
-  img { display: block; height: 20px; width: 28px; }
+  img { display: block; height: 1.375rem; width: 1.375rem; }
 }
 
 @media (max-width: 700px) {

@@ -173,21 +173,30 @@ body {
 
 .info {
   background: none;
-  border: 2px solid;
+  border: 0;
   border-radius: 50%;
-  box-sizing: border-box;
   color: inherit;
   cursor: help;
-  font: inherit;
-  font-size: .75rem;
-  font-weight: bold;
-  line-height: 1;
   height: 1.25rem;
   padding: 0;
   position: absolute;
   right: .5rem;
   top: calc(50% - .625rem);
   width: 1.25rem;
+
+  // Same icon as the help button up top
+  &::before {
+    background: currentColor;
+    content: "";
+    inset: 0;
+    mask: url("/games/shared/icons/help.svg") center / contain no-repeat;
+    position: absolute;
+
+    @media (forced-colors: active) {
+      background: ButtonText;
+      forced-color-adjust: none;
+    }
+  }
 
   // Fingers are fat
   &::after { content: ""; inset: -.6rem; position: absolute; }

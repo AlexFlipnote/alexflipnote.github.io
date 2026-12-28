@@ -49,8 +49,8 @@ function setupLanguage(languages, key, changed = () => {}) {
     const img = document.createElement("img")
     img.src = flagSrc(code)
     img.alt = ""
-    img.width = 28
-    img.height = 20
+    img.width = 22
+    img.height = 22
     const name = document.createElement("span")
     name.textContent = words.name
     name.lang = words.lang
