@@ -148,17 +148,45 @@ body {
 
 .dialog.win,
 .dialog.stuck {
+  text-align: center;
   width: 22rem;
 
   &::backdrop { background: rgba(0, 25, 5, .25); }
+
+  > form:not(#options) { justify-content: center; }
 }
 
 // Three buttons don't fit in the small one
 .dialog.stuck:not(:has(#stuck-keep[hidden])) { width: 30rem; }
 
-// Shares the row with Done
-.dialog #stats { align-self: center; margin: 0 auto 0 0; padding-right: 1rem; }
-#stats + .button { align-self: center; flex: none; }
+.dialog .score {
+  display: grid;
+  gap: .4rem;
+  grid-template-columns: repeat(3, 1fr);
+  margin: .75rem 0 0;
+
+  &[hidden] { display: none; }
+
+  > span {
+    background: var(--panel-deep);
+    border-radius: 5px;
+    font-size: .8rem;
+    line-height: 1.25;
+    padding: .35rem .3rem .4rem;
+  }
+
+  strong {
+    display: block;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// New record, so show off a bit
+.dialog #win-record:not([hidden]) + .score > span:last-child { background: #ffd84a; color: #3a2a00; }
+
+#stats { margin: 0; }
+#stats:empty { display: none; }
 
 .with-tip { position: relative; }
 

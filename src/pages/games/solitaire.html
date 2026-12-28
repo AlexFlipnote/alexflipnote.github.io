@@ -47,7 +47,14 @@
 
     <dialog id="win-dialog" class="dialog win" aria-labelledby="win-title" aria-describedby="win-text">
       <h2 id="win-title" data-i18n="youWon"></h2>
-      <p id="win-text"></p>
+      <div id="win-text">
+        <p id="win-record" hidden data-i18n="fastestYet"></p>
+        <p class="score">
+          <span><strong id="win-time"></strong> <span data-i18n="time"></span></span>
+          <span><strong id="win-moves"></strong> <span data-i18n="moves"></span></span>
+          <span><strong id="win-best"></strong> <span data-i18n="fastest"></span></span>
+        </p>
+      </div>
       <form method="dialog">
         <button class="button" type="submit" value="close" data-i18n="close"></button>
         <button class="button primary" type="submit" value="again" autofocus data-i18n="playAgain"></button>
@@ -66,7 +73,14 @@
 
     <dialog id="stuck-dialog" class="dialog stuck" aria-labelledby="stuck-title" aria-describedby="stuck-text">
       <h2 id="stuck-title" data-i18n="stuck"></h2>
-      <p id="stuck-text" data-i18n="stuckText"></p>
+      <div id="stuck-text">
+        <p data-i18n="stuckText"></p>
+        <p id="stuck-score" class="score">
+          <span><strong id="stuck-time"></strong> <span data-i18n="time"></span></span>
+          <span><strong id="stuck-moves"></strong> <span data-i18n="moves"></span></span>
+          <span><strong id="stuck-top"></strong> <span data-i18n="onTop"></span></span>
+        </p>
+      </div>
       <form method="dialog">
         <button id="stuck-keep" class="button" type="submit" value="back" hidden data-i18n="keepPlaying"></button>
         <button class="button" type="submit" value="same" data-i18n="sameCards"></button>
