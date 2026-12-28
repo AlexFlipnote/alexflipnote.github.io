@@ -253,7 +253,7 @@ function nextBoards(s, draw) {
 // Are you actually fucked, or just bad at this? Tries every move until a card flips or the game can be won.
 // If it says stuck, you're stuck. Too much to try and it says false.
 // It's a generator so old phones get to breathe in between
-function* searchStuck(state, limit = 5000) {
+function* searchStuck(state, limit = 30000) {
   const todo = [boardOf(state)]
   const seen = new Set()
   while (todo.length) {
