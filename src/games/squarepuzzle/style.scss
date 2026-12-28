@@ -10,15 +10,12 @@ body {
   background: radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(15, 8, 4, .5) 100%), #443023 url("/games/squarepuzzle/table.webp") 0 0 / 256px;
 }
 
-.timer {
-  font-variant-numeric: tabular-nums;
+.timer.solved { color: #2ecc71; }
 
-  &.solved,
-  &.solved:hover {
-    background: #2ecc71;
-    box-shadow: 0 3px 0 #1a7a43;
-    color: #0e2a19;
-  }
+// Spanish pushes the help button off small phones otherwise
+@media (max-width: 420px) {
+  .bar { gap: .5rem; }
+  .actions .button { font-size: .9rem; padding: .3rem .5rem; }
 }
 
 // Invisible, only here because JS can't read safe areas by itself. Ugh

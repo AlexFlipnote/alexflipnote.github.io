@@ -1031,7 +1031,9 @@ function start() {
       // Private mode says no, so they'll see it again. Oh well
     }
   })
-  timerEl.addEventListener("click", () => {
+  document.getElementById("new").addEventListener("click", () => {
+    // Nothing to lose, so no need to ask
+    if (!startedAt || solved) return restart()
     // Escape keeps the last answer for some reason, so clear it
     resetDialog.returnValue = ""
     resetDialog.showModal()

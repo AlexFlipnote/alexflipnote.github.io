@@ -15,11 +15,12 @@
     <header class="bar">
       <h1 class="bar-title" data-i18n="title"></h1>
       <div class="actions">
+        <button id="new" class="button" type="button" aria-haspopup="dialog" data-i18n="newGame"></button>
         <button id="shuffle" class="button" type="button" data-i18n="shuffle"></button>
       </div>
-      <div class="status">
-        <button id="timer" class="button timer" type="button" data-i18n-label="resetTimer" aria-haspopup="dialog">0:00</button>
-      </div>
+      <p class="status">
+        <span><span class="status-name" data-i18n="time"></span> <strong id="timer" class="timer">0:00</strong></span>
+      </p>
       <div class="more">
         <div id="language" class="language">
           <button id="language-button" class="button language-button" type="button" data-i18n-label="language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
