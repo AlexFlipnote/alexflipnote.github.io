@@ -243,6 +243,7 @@ function render({ delay = () => 0 } = {}) {
   $("moves").textContent = moves
   $("undo").disabled = !undos.length || busy || isWon(game)
   $("hint").disabled = busy || isWon(game)
+  $("pause").disabled = isWon(game)
   $("finish").hidden = busy || !canFinish(game)
   $("hint").hidden = !$("finish").hidden
 }
@@ -540,8 +541,16 @@ function askNew() {
   if (!document.querySelector("dialog[open]")) $("new-dialog").showModal()
 }
 
+function pause() {
+  if (isWon(game) || document.querySelector("dialog[open]")) return
+  $("pause-time").textContent = clock(seconds)
+  $("pause-moves").textContent = moves
+  $("pause-dialog").showModal()
+}
+
+// Only pausing stops it, since that hides the cards. The rest would be free time to think
 setInterval(() => {
-  if (!undos.length || isWon(game) || document.hidden || document.querySelector("dialog[open]")) return
+  if (!undos.length || isWon(game) || document.hidden || $("pause-dialog").open || $("stuck-dialog").open) return
   seconds++
   $("time").textContent = clock(seconds)
 }, 1000)
@@ -680,6 +689,7 @@ const KEYS = {
   z: undo,
   h: hint,
   n: askNew,
+  p: pause,
   a: () => sendAll(),
   f: () => cursor && sendAway(cursor.pile, cursor.index),
   escape: () => {
@@ -711,7 +721,7 @@ document.addEventListener("keydown", (e) => {
     const place = pileName(cursor.pile)
     say(card === undefined ? t("emptyPlace", { place }) : cursor.pile === STOCK ? place : t("cardAt", { card: nameOf(card), place }))
   } else if (KEYS[key]) {
-    if (busy && key !== "n") return
+    if (busy && key !== "n" && key !== "p") return
     KEYS[key]()
   } else return
   e.preventDefault()
@@ -936,6 +946,14 @@ $("win-dialog").addEventListener("close", () => {
 $("undo").addEventListener("click", undo)
 $("hint").addEventListener("click", hint)
 $("finish").addEventListener("click", () => sendAll(true))
+$("pause").addEventListener("click", pause)
+$("pause-dialog").addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() !== "p" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+  e.preventDefault()
+  // Or it goes on to the document and pauses again
+  e.stopPropagation()
+  $("pause-dialog").close()
+})
 $("help").addEventListener("click", () => {
   showExamples()
   $("help-dialog").showModal()

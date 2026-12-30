@@ -25,6 +25,7 @@
         <span><span class="status-name" data-i18n="moves"></span> <strong id="moves">0</strong></span>
       </p>
       <div class="more">
+        <button id="pause" class="button icon-button icon-pause" type="button" data-i18n-label="pause" title aria-haspopup="dialog"></button>
         <div id="language" class="language">
           <button id="language-button" class="button language-button" type="button" data-i18n-label="language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
             <img id="language-flag" src="/games/shared/flags/en-gb.svg" alt="" width="28" height="28">
@@ -58,6 +59,17 @@
       <form method="dialog">
         <button class="button" type="submit" value="close" data-i18n="close"></button>
         <button class="button primary" type="submit" value="again" autofocus data-i18n="playAgain"></button>
+      </form>
+    </dialog>
+
+    <dialog id="pause-dialog" class="dialog paused" aria-labelledby="pause-title" aria-describedby="pause-score">
+      <h2 id="pause-title" data-i18n="paused"></h2>
+      <p id="pause-score" class="score">
+        <span><strong id="pause-time"></strong> <span data-i18n="time"></span></span>
+        <span><strong id="pause-moves"></strong> <span data-i18n="moves"></span></span>
+      </p>
+      <form method="dialog">
+        <button class="button primary" type="submit" value="close" autofocus data-i18n="keepPlaying"></button>
       </form>
     </dialog>
 
@@ -182,6 +194,7 @@
           <dt data-i18n="allUp"></dt><dd data-i18n="allUpKeys"></dd>
           <dt data-i18n="draw"></dt><dd data-i18n="drawMouse"></dd>
           <dt data-i18n="undoHint"></dt><dd data-i18n="undoHintKeys"></dd>
+          <dt data-i18n="pause"></dt><dd>P</dd>
           <dt data-i18n="newGame"></dt><dd>N</dd>
           <dt data-i18n="keyboard"></dt><dd data-i18n="keyboardKeys"></dd>
         </dl>
