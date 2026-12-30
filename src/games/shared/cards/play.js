@@ -200,6 +200,7 @@ function pause() {
   if (isWon(game) || isDialogOpen()) return
   $("pause-time").textContent = clock(seconds)
   $("pause-moves").textContent = moves
+  board.classList.add("no-peeking")
   $("pause-dialog").showModal()
 }
 

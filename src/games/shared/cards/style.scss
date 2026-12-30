@@ -73,6 +73,8 @@
 .face {
   height: 100%;
   position: relative;
+  // Does nothing, but going from no transform to one lays everything out again on every flip
+  transform: scale(1);
   width: 100%;
 }
 
@@ -125,8 +127,9 @@
   > form:not(#options) { justify-content: center; }
 }
 
-// No peeking, so they all turn into blank cards. Blur still gives away the colour
-body:has(#pause-dialog[open]) .card:not(.down) .face {
+// No peeking, so they all turn into blank cards. Blur still gives away the colour.
+// Not a :has() on the dialog, that one redid every card each time any text changed, even the clock
+.no-peeking .card:not(.down) .face {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 71 95' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23b0bac8' d='M4 1h63v93H4zM3 2h65v91H3zM2 3h67v89H2zM1 4h69v87H1z'/%3E%3Cpath fill='%23fff' d='M4 2h63v91H4zM3 3h65v89H3zM2 4h67v87H2z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat !important;
 }
 

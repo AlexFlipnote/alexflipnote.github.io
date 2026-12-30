@@ -191,6 +191,8 @@ onPick("win-dialog", { again: newGame })
 onPick("new-dialog", { new: newGame, same: sameGame })
 onPick("stuck-dialog", { new: newGame, same: sameGame, back: () => variant.goBack() })
 
+// Close comes in late, so it might be open again already
+$("pause-dialog").addEventListener("close", (e) => board.classList.toggle("no-peeking", e.target.open))
 $("pause-dialog").addEventListener("keydown", (e) => {
   if (e.key.toLowerCase() !== "p" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
   e.preventDefault()
