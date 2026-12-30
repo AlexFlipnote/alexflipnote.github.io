@@ -708,7 +708,7 @@ const KEYS = {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (e.altKey || document.querySelector("dialog[open]") || press || !$("language-menu").hidden) return
+  if (e.altKey || document.querySelector("dialog[open]") || press) return
   const key = e.key.toLowerCase()
   if (e.ctrlKey || e.metaKey) {
     if (key !== "z" || e.shiftKey) return
