@@ -51,12 +51,6 @@ body {
   z-index: 10;
 }
 
-.bar-title {
-  font-size: 1.2rem;
-  line-height: 1;
-  margin: 0;
-}
-
 .actions,
 .more {
   display: flex;
@@ -167,11 +161,6 @@ body {
 }
 
 @media (max-width: 700px) {
-  .bar-title {
-    clip-path: inset(50%);
-    position: absolute;
-  }
-
   // Names on top, Spanish is long
   .status {
     gap: .9rem;
