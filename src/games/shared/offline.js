@@ -13,7 +13,9 @@ async function checkForUpdate() {
 
 if (navigator.serviceWorker) {
   const check = () => checkForUpdate().catch(() => {})
-  check()
+  // The first time it downloads everything, so let the game load before that
+  if (navigator.serviceWorker.controller) check()
+  else addEventListener("load", check)
   // Phones just wake the app up again instead of reloading it
   document.addEventListener("visibilitychange", () => { if (!document.hidden) check() })
 

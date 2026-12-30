@@ -1,3 +1,4 @@
+import { createHash } from "crypto"
 import fs from "fs"
 import { asset } from "mothwing"
 import path from "path"
@@ -56,13 +57,16 @@ export default function writeApps({ site }) {
 
     const files = filesFor(site.out, game.id)
     const urls = [...files.values()]
-    const built = [...files.keys()].map((file) => fs.readFileSync(path.join(site.out, file.endsWith("/") ? `${file}index.html` : file)))
+    const read = (file) => fs.readFileSync(path.join(site.out, file.endsWith("/") ? `${file}index.html` : file))
+    const built = [...files.keys()].map(read)
     const version = asset("sw.js", Buffer.concat([Buffer.from(worker + urls), ...built])).url.split("?v=")[1]
     // offline.js looks for this one to know if there's an update
     const page = path.join(folder, "index.html")
     fs.writeFileSync(page, fs.readFileSync(page, "utf8").replace(/data-version(="")?(?=[\s>])/, `data-version="${version}"`))
 
-    const settings = { GAME: game.id, VERSION: version, FILES: urls }
+    // So the worker only downloads what changed. After the version is in the page, or that one never matches
+    const hashes = Object.fromEntries([...files].map(([file, url]) => [url, createHash("sha256").update(read(file)).digest("hex").slice(0, 12)]))
+    const settings = { GAME: game.id, VERSION: version, FILES: hashes }
     const constants = Object.entries(settings).map(([key, value]) => `const ${key} = ${JSON.stringify(value)}\n`).join("")
     fs.writeFileSync(path.join(folder, "sw.js"), `${constants}\n${worker}`)
   }
