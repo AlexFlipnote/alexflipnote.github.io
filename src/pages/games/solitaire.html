@@ -72,7 +72,8 @@
     </dialog>
 
     <dialog id="stuck-dialog" class="dialog stuck" aria-labelledby="stuck-title" aria-describedby="stuck-text">
-      <h2 id="stuck-title" data-i18n="stuck"></h2>
+      <!-- Focus goes here, or spamming Space on the deck also presses a button -->
+      <h2 id="stuck-title" tabindex="-1" autofocus data-i18n="stuck"></h2>
       <div id="stuck-text">
         <p data-i18n="stuckText"></p>
         <p id="stuck-score" class="score">

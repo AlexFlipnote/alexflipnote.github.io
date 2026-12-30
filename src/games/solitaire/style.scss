@@ -156,6 +156,8 @@ body {
   > form:not(#options) { justify-content: center; }
 }
 
+#stuck-title { outline: none; }
+
 // Three buttons don't fit in the small one
 .dialog.stuck:not(:has(#stuck-keep[hidden])) { width: 30rem; }
 

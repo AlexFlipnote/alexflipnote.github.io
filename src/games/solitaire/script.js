@@ -329,7 +329,9 @@ function undo() {
 
 // Stuck
 
-let stuckCheck = 0
+let looking = false
+let lookAgain = false
+let toldAt = 0
 // Only nag once
 let toldStuck = false
 let undone = false
@@ -348,22 +350,38 @@ async function inBites(search, wanted = () => true) {
   }
 }
 
+// Moving doesn't cancel it, or fast players never get told. It just looks again after
 async function lookIfStuck(after = STUCK_WAIT_MS) {
-  const check = ++stuckCheck
-  await wait(after)
-  const current = () => check === stuckCheck
-  if (!current() || busy || isWon(game)) return
+  lookAgain = true
+  if (looking) return
+  looking = true
+  while (lookAgain) {
+    lookAgain = false
+    await wait(after)
+    await look()
+  }
+  looking = false
+}
+
+async function look() {
+  if (isWon(game) || document.querySelector("dialog[open]")) return
+  const playing = game
+  const { early } = options
+  const board = copy(game)
+  // Moves change the same game, only undo and new games swap it out. So if this board is stuck, the ones after it are too
+  const current = () => game === playing && options.early === early
   // Telling everyone early only confused people, so you have to ask for it
-  let stuck = options.early && (await inBites(searchWin(copy(game), EARLY_LIMIT), current)) === false
-  if (!current()) return
-  if (!stuck && !findHint(game)) stuck = await inBites(searchStuck(copy(game)), current)
+  let stuck = early && (await inBites(searchWin(board, EARLY_LIMIT), current)) === false
+  if (!stuck && current() && !findHint(board)) stuck = await inBites(searchStuck(board), current)
+  // Don't pop up while they're holding a card
+  while (stuck && current() && (press || busy)) await wait(50)
   if (!current()) return
   // The early search can give up, so not finding anything doesn't mean you're saved
-  if (!stuck && !options.early) toldStuck = false
+  if (!stuck && !early) toldStuck = false
   if (!stuck || toldStuck) return
   // No spoilers, let them see for themselves that the deck is useless
-  if (!options.early && !sawDeck(game, undos)) return
-  if (press || document.querySelector("dialog[open]")) return
+  if (!early && !sawDeck(game, undos)) return
+  if (document.querySelector("dialog[open]")) return
   toldStuck = true
   gameOver = !options.early
   save()
@@ -373,6 +391,7 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
   $("stuck-time").textContent = clock(seconds)
   $("stuck-moves").textContent = moves
   $("stuck-top").textContent = `${FOUNDATIONS.reduce((sum, f) => sum + game.piles[f].length, 0)}/52`
+  toldAt = performance.now()
   $("stuck-dialog").showModal()
 }
 
@@ -928,13 +947,15 @@ $("settings").addEventListener("click", () => {
   $("settings-dialog").showModal()
   $("options").scrollTop = 0
 })
-// Might've just asked for the early warning
-$("settings-dialog").addEventListener("close", () => lookIfStuck())
 $("new-dialog").addEventListener("close", () => {
   const { returnValue } = $("new-dialog")
   $("new-dialog").returnValue = ""
   if (returnValue === "new") start()
   if (returnValue === "same") start(firstDeck)
+})
+// It can pop up mid click now, don't let that one pick a button
+$("stuck-dialog").addEventListener("submit", (e) => {
+  if (performance.now() - toldAt < 500) e.preventDefault()
 })
 $("stuck-dialog").addEventListener("close", () => {
   const { returnValue } = $("stuck-dialog")
@@ -946,6 +967,8 @@ $("stuck-dialog").addEventListener("close", () => {
 
 // Not the stuck one, you have to pick something there
 document.querySelectorAll("dialog:not(#stuck-dialog)").forEach((dialog) => {
+  // It doesn't look while one is open, and they might've just asked for the early warning
+  dialog.addEventListener("close", () => lookIfStuck())
   dialog.addEventListener("click", (e) => {
     const r = dialog.getBoundingClientRect()
     const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
