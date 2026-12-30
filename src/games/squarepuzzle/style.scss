@@ -12,12 +12,6 @@ body {
 
 .timer.solved { color: #2ecc71; }
 
-// Spanish pushes the help button off small phones otherwise
-@media (max-width: 420px) {
-  .bar { gap: .5rem; }
-  .actions .button { font-size: .9rem; padding: .3rem .5rem; }
-}
-
 // Invisible, only here because JS can't read safe areas by itself. Ugh
 .safe-area {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -188,6 +182,9 @@ body {
   transition: opacity .3s ease, transform .3s ease, visibility 0s .3s;
   visibility: hidden;
   z-index: 10;
+
+  // Above the buttons
+  @media (max-width: 700px) and (orientation: portrait) { bottom: calc(5rem + env(safe-area-inset-bottom)); }
 
   &.shown {
     opacity: 1;

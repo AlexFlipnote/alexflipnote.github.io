@@ -388,7 +388,9 @@ function start() {
     const inset = getComputedStyle(safeArea)
     const left = parseFloat(inset.paddingLeft) || 0
     const right = parseFloat(inset.paddingRight) || 0
-    const bottom = parseFloat(inset.paddingBottom) || 0
+    // On upright phones the buttons are down there, safe area included
+    const actions = document.querySelector(".actions")
+    const bottom = getComputedStyle(actions).position === "fixed" ? actions.offsetHeight : parseFloat(inset.paddingBottom) || 0
     scale = (Math.min(w - left - right, h - header - bottom) * SQUARE_FILL) / 4
     view = {
       w: w / scale,
