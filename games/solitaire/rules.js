@@ -1,36 +1,17 @@
-// Just the rules, nothing on screen. A card is suit * 13 + rank, ace is 0.
-// Suits go hearts, clubs, diamonds, spades, because that's how the sheet was drawn
+// Just the rules, nothing on screen. The ones every card game has are in shared/cards/deck.js
 const STOCK = 0
 const WASTE = 1
 const FOUNDATIONS = [2, 3, 4, 5]
 const COLUMNS = [6, 7, 8, 9, 10, 11, 12]
-
-const rankOf = (card) => card % 13
-const suitOf = (card) => Math.floor(card / 13)
-const isRed = (card) => suitOf(card) % 2 === 0
-const last = (list) => list[list.length - 1]
-
-function shuffled() {
-  const deck = Array.from({ length: 52 }, (_, i) => i)
-  for (let i = 51; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]]
-  }
-  return deck
-}
 
 function deal(deck, draw) {
   const rest = [...deck]
   const piles = Array.from({ length: 13 }, () => [])
   COLUMNS.forEach((pile, i) => { piles[pile] = rest.splice(-(i + 1)) })
   piles[STOCK] = rest
-  // down = face down cards per column, fan = waste cards spread out
+  // fan = waste cards spread out
   return { piles, down: COLUMNS.map((_, i) => i), fan: 0, draw }
 }
-
-const copy = (state) => ({ ...state, piles: state.piles.map((p) => [...p]), down: [...state.down] })
-
-const isDown = (state, pile, index) => pile === STOCK || (pile >= COLUMNS[0] && index < state.down[pile - COLUMNS[0]])
 
 function canLift(state, pile, index) {
   const cards = state.piles[pile]
@@ -48,15 +29,9 @@ function canPlace(state, card, count, to) {
   return top === undefined ? rankOf(card) === 12 : isRed(top) !== isRed(card) && rankOf(card) === rankOf(top) - 1
 }
 
-function canMove(state, from, index, to) {
-  return from !== to && canLift(state, from, index) && canPlace(state, state.piles[from][index], state.piles[from].length - index, to)
-}
-
 function move(state, from, index, to) {
-  state.piles[to].push(...state.piles[from].splice(index))
+  moveCards(state, from, index, to)
   if (from === WASTE) state.fan = Math.max(1, state.fan - 1)
-  const column = from - COLUMNS[0]
-  if (column >= 0 && state.down[column] > 0) state.down[column] = Math.min(state.down[column], state.piles[from].length - 1)
 }
 
 function drawCards(state) {
@@ -73,8 +48,6 @@ function drawCards(state) {
   }
   return true
 }
-
-const isWon = (state) => FOUNDATIONS.every((f) => state.piles[f].length === 13)
 
 const foundationFor = (state, from, index) => FOUNDATIONS.find((f) => canMove(state, from, index, f))
 
@@ -292,12 +265,12 @@ function* searchStuck(state, limit = 30000) {
   return true
 }
 
-// Face down counts too, or an old plan kicks in again after it already flipped the card
-const planKey = ({ piles, down }) => `${piles.join("|")}/${down}`
-
-// For when findHint sees nothing but a few moves together would flip a card or get one more up.
-// Gives a hint for each step, or findHint would just tell you to put it right back. Undefined if too much to try
+// The hint for each board. If findHint sees nothing, maybe a few moves together would flip a card or get one more up.
+// Every step gets one, or findHint would just tell you to put it right back. Undefined if too much to try
 function* searchPlan(state, limit = 5000) {
+  const found = findHint(state)
+  if (found) return new Map([[planKey(state), found]])
+
   const onTop = ({ tops }) => tops[0] + tops[1] + tops[2] + tops[3]
   const start = boardOf(state)
   const todo = [{ board: start, before: null }]
@@ -391,7 +364,7 @@ function* searchBack(boards, limit, tried = new Set()) {
 // Always checked with three cards, since drawing one can do everything drawing three can
 function* searchDeck() {
   let deck
-  do deck = shuffled()
+  do deck = shuffled(Array.from({ length: 52 }, (_, i) => i))
   while (!(yield* searchWin(deal(deck, 3))))
   return deck
 }
