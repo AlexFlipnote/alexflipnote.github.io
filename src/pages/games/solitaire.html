@@ -6,7 +6,7 @@
     <link rel="apple-touch-icon" href="/games/solitaire/icon-apple-180.png">
     <link rel="manifest" href="/games/solitaire/app.webmanifest">
     <meta name="theme-color" content="#1d5226">
-    <x-seo title="Solitaire" description="Classic Klondike on the grass, with a pixel deck of my own characters. Draw three or draw one." image="/games/solitaire/icon-maskable-512.png" image-size="512x512" image-alt="The Solitaire logo, a pixel ace of hearts"/>
+    <x-seo title="Solitaire" description="The classic card game. Sort all four suits from ace to king, drawing three cards or one." image="/games/solitaire/icon-maskable-512.png" image-size="512x512" image-alt="The Solitaire logo, a pixel ace of hearts"/>
     <style>body { background: #2c7a35; }</style>
   </head>
   <body>
@@ -20,62 +20,12 @@
         <button id="hint" class="button" type="button" data-i18n="hint"></button>
         <button id="finish" class="button primary" type="button" hidden data-i18n="finish"></button>
       </div>
-      <p class="status">
-        <span><span class="status-name" data-i18n="time"></span> <strong id="time">0:00</strong></span>
-        <span><span class="status-name" data-i18n="moves"></span> <strong id="moves">0</strong></span>
-      </p>
-      <div class="more">
-        <button id="pause" class="button icon-button icon-pause" type="button" data-i18n-label="pause" title aria-haspopup="dialog"></button>
-        <button id="settings" class="button icon-button icon-settings" type="button" data-i18n-label="options" title aria-haspopup="dialog"></button>
-        <button id="help" class="button icon-button icon-help" type="button" data-i18n-label="howToPlay" title aria-haspopup="dialog"></button>
-      </div>
+      <x-html src="partials/cards/status.html"/>
     </header>
 
     <x-html src="partials/update.html"/>
 
-    <main id="board" class="board loading" tabindex="0" role="application" data-i18n-label="board" aria-describedby="board-keys"></main>
-    <p id="board-keys" class="unseen" data-i18n="boardKeys"></p>
-    <p id="live" class="unseen" aria-live="polite"></p>
-    <canvas id="cascade" class="cascade" hidden></canvas>
-
-    <button id="skip" class="button primary skip" type="button" data-i18n="skip" hidden></button>
-
-    <dialog id="win-dialog" class="dialog win" aria-labelledby="win-title" aria-describedby="win-text">
-      <h2 id="win-title" data-i18n="youWon"></h2>
-      <div id="win-text">
-        <p id="win-record" hidden data-i18n="fastestYet"></p>
-        <p class="score">
-          <span><strong id="win-time"></strong> <span data-i18n="time"></span></span>
-          <span><strong id="win-moves"></strong> <span data-i18n="moves"></span></span>
-          <span><strong id="win-best"></strong> <span data-i18n="fastest"></span></span>
-        </p>
-      </div>
-      <form method="dialog">
-        <button class="button" type="submit" value="close" data-i18n="close"></button>
-        <button class="button primary" type="submit" value="again" autofocus data-i18n="playAgain"></button>
-      </form>
-    </dialog>
-
-    <dialog id="pause-dialog" class="dialog paused" aria-labelledby="pause-title" aria-describedby="pause-score">
-      <h2 id="pause-title" data-i18n="paused"></h2>
-      <p id="pause-score" class="score">
-        <span><strong id="pause-time"></strong> <span data-i18n="time"></span></span>
-        <span><strong id="pause-moves"></strong> <span data-i18n="moves"></span></span>
-      </p>
-      <form method="dialog">
-        <button class="button primary" type="submit" value="close" autofocus data-i18n="keepPlaying"></button>
-      </form>
-    </dialog>
-
-    <dialog id="new-dialog" class="dialog" aria-labelledby="new-title">
-      <h2 id="new-title" data-i18n="startOver"></h2>
-      <p data-i18n="startOverText"></p>
-      <form method="dialog">
-        <button class="button" type="submit" value="cancel" autofocus data-i18n="keepPlaying"></button>
-        <button class="button" type="submit" value="same" data-i18n="sameCards"></button>
-        <button class="button primary" type="submit" value="new" data-i18n="newCards"></button>
-      </form>
-    </dialog>
+    <x-html src="partials/cards/table.html"/>
 
     <dialog id="stuck-dialog" class="dialog stuck" aria-labelledby="stuck-title" aria-describedby="stuck-text">
       <!-- Focus goes here, or spamming Space on the deck also presses a button -->
@@ -107,7 +57,7 @@
             <label><input type="radio" name="draw" value="3"><span data-i18n="threeCards"></span></label>
             <label><input type="radio" name="draw" value="1"><span data-i18n="oneCard"></span></label>
           </div>
-          <p id="draw-note" class="note" hidden data-i18n="drawNote"></p>
+          <p id="next-game" class="note" hidden data-i18n="nextGame"></p>
         </fieldset>
         <fieldset>
           <legend data-i18n="whenLost"></legend>
@@ -126,37 +76,7 @@
             <p id="early-tip" class="tip" role="tooltip" data-i18n="earlyTip"></p>
           </div>
         </fieldset>
-        <fieldset>
-          <legend data-i18n="cardColours"></legend>
-          <div class="with-tip">
-            <div class="choices">
-              <label><input type="radio" name="colours" value="classic"><span data-i18n="classic"></span></label>
-              <div class="choice">
-                <label><input type="radio" name="colours" value="standard"><span data-i18n="colourful"></span></label>
-                <button class="info" type="button" data-i18n-label="aboutCards" aria-describedby="cards-tip"></button>
-              </div>
-            </div>
-            <p id="cards-tip" class="tip" role="tooltip" data-i18n="cardsTip"></p>
-          </div>
-          <div id="preview" class="preview" aria-hidden="true"></div>
-        </fieldset>
-        <fieldset>
-          <legend data-i18n="numbers"></legend>
-          <div class="choices">
-            <label><input type="radio" name="numbers" value="auto"><span data-i18n="auto"></span></label>
-            <label><input type="radio" name="numbers" value="normal"><span data-i18n="normal"></span></label>
-            <label><input type="radio" name="numbers" value="large"><span data-i18n="large"></span></label>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend data-i18n="cardBack"></legend>
-          <div id="backs" class="backs"></div>
-        </fieldset>
-        <fieldset>
-          <legend data-i18n="language"></legend>
-          <div id="languages" class="choices languages"></div>
-        </fieldset>
-        <p id="stats" class="note"></p>
+        <x-html src="partials/cards/looks.html"/>
       </form>
     </dialog>
 
@@ -206,9 +126,7 @@
       </div>
     </dialog>
 
-    <x-js src="/games/shared/offline.js"/>
-    <x-js src="/games/shared/loading.js"/>
-    <x-js src="/games/shared/language.js"/>
+    <x-html src="partials/cards/scripts.html"/>
     <x-js src="/games/solitaire/i18n.js"/>
     <x-js src="/games/solitaire/rules.js"/>
     <x-js src="/games/solitaire/script.js"/>

@@ -31,7 +31,9 @@ const manifest = ({ id, title, description, colour }) => ({
 function filesFor(out, id) {
   const html = fs.readFileSync(path.join(out, "games", id, "index.html"), "utf8")
   const linked = [...html.matchAll(/<(?:script|link)\s[^>]*?(?:src|href)="(\/[^"]+\.(?:js|css|png|svg)(?:\?[^"]*)?)"/g)].map((match) => match[1])
-  const art = [`games/${id}`, "games/shared/flags", "games/shared/icons"].flatMap((folder) => fs.readdirSync(path.join(out, folder))
+  // The card games share their deck, the rest have no use for it
+  const deck = html.includes("/games/shared/cards/") ? ["games/shared/cards"] : []
+  const art = [`games/${id}`, ...deck, "games/shared/flags", "games/shared/icons"].flatMap((folder) => fs.readdirSync(path.join(out, folder))
     .filter((file) => /\.(webp|png|svg)$/.test(file))
     .map((file) => `/${folder}/${file}`))
 
@@ -64,4 +66,9 @@ export default function writeApps({ site }) {
     const constants = Object.entries(settings).map(([key, value]) => `const ${key} = ${JSON.stringify(value)}\n`).join("")
     fs.writeFileSync(path.join(folder, "sw.js"), `${constants}\n${worker}`)
   }
+
+  // The Solitaire people already have looks for the cards in the old folder, and shows nothing if they are gone.
+  // Can go once everyone has a newer one
+  const cards = path.join(site.out, "games/shared/cards")
+  for (const file of fs.readdirSync(cards).filter((name) => name.endsWith(".webp"))) fs.copyFileSync(path.join(cards, file), path.join(site.out, "games/solitaire", file))
 }

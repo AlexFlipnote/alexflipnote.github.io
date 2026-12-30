@@ -2,18 +2,18 @@ import fs from "fs"
 import { escapeHtml } from "mothwing"
 import vm from "vm"
 
-// i18n.js is a plain browser script with nothing to import, so run it and grab what's inside
-function englishFor(id) {
-  const code = fs.readFileSync(new URL(`../games/${id}/i18n.js`, import.meta.url), "utf8")
+// They're plain browser scripts with nothing to import, so run every i18n.js on the page and grab what's inside
+function englishIn(html) {
+  const files = [...html.matchAll(/<x-js src="\/(games\/[\w/]+\/i18n\.js)"/g)].map((match) => match[1])
+  const code = files.map((file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), "utf8")).join("\n")
   return vm.runInNewContext(`${code}\nLANGUAGES["en-gb"]`, { setupLanguage() {} })
 }
 
 // Puts the English from i18n.js in the game pages, so I don't have to write everything twice
 export default function fillEnglish(html, { source }) {
-  const id = source.match(/^games[\\/](\w+)\.html$/)?.[1]
-  if (!id || !html.includes("data-i18n")) return html
+  if (!/^games[\\/]\w+\.html$/.test(source) || !html.includes("data-i18n")) return html
 
-  const words = englishFor(id)
+  const words = englishIn(html)
   const word = (key) => {
     if (typeof words[key] !== "string") throw new Error(`${source}: no English for "${key}" in i18n.js`)
     return escapeHtml(words[key])

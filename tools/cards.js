@@ -1,12 +1,12 @@
-// Turns the deck in tools/images into the solitaire cards. Swap them out for your own if you want.
-// Needs ffmpeg: node tools/solitaire-cards.js
+// Turns the deck in tools/images into the cards, and draws the tables and logos of the card games. Swap them out for your own if you want.
+// Needs ffmpeg: node tools/cards.js
 import { execFileSync } from "child_process"
 import path from "path"
 import { fileURLToPath } from "url"
 import { hex, mod } from "./pixels.js"
 
 const SOURCE = fileURLToPath(new URL("images/", import.meta.url))
-const OUT = fileURLToPath(new URL("../src/games/solitaire/", import.meta.url))
+const OUT = fileURLToPath(new URL("../src/games/", import.meta.url))
 
 // Art pixels
 const W = 71
@@ -157,8 +157,8 @@ for (const [name, sheet] of Object.entries(sheets)) {
     }
     draw(large, big, rank * W, suit * H)
   }
-  save(normal, `cards-${name}.webp`, 2)
-  save(large, `cards-${name}-large.webp`, 2)
+  save(normal, `shared/cards/cards-${name}.webp`, 2)
+  save(large, `shared/cards/cards-${name}-large.webp`, 2)
 }
 
 // Fill the faces with white, or the pattern shines through and it looks cursed
@@ -238,41 +238,56 @@ for (const [i, arrow] of [[BACKS.length, false], [BACKS.length + 1, true]]) {
   }
   draw(extras, slot, i * W, 0)
 }
-save(extras, "backs.webp", 2)
+save(extras, "shared/cards/backs.webp", 2)
 
-// Logo, just the ace of hearts. Thick lines or it turns to mush as a favicon
+// Logos. Thick lines or they turn to mush as a favicon
 
-const logo = image(64, 64)
 const INK = hex("#1e223c")
-for (let y = 0; y < 64; y++) for (let x = 0; x < 48; x++) {
-  const [dx, dy] = [Math.min(x, 47 - x), Math.min(y, 63 - y)]
-  if (dx + dy >= 3) set(logo, 8 + x, y, dx < 2 || dy < 2 || dx + dy < 5 ? INK : PAPER)
+function blankLogo() {
+  const logo = image(64, 64)
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 48; x++) {
+    const [dx, dy] = [Math.min(x, 47 - x), Math.min(y, 63 - y)]
+    if (dx + dy >= 3) set(logo, 8 + x, y, dx < 2 || dy < 2 || dx + dy < 5 ? INK : PAPER)
+  }
+  return logo
 }
+
+// Just the ace of hearts
+const logo = blankLogo()
 draw(logo, trim(crop(cell(sheets.standard, 0, 0), 0, 0, 16, 20)), 13, 5, 2)
 draw(logo, trim(crop(cell(sheets.standard, 0, 2), 20, 38, 31, 20)), 18, 29, 3)
-save(logo, "logo.png", 4)
+save(logo, "solitaire/logo.png", 4)
 
 // Grass, basically Windows XP
 
 let seed = 1995
 const random = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9 | 0) >>> 0) / 2 ** 32
 const SIZE = 128
-const grass = image(SIZE, SIZE)
-const GREENS = ["#2c7a35", "#2f8039", "#29732f", "#34883e"].map(hex)
-for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) set(grass, x, y, GREENS[0])
-// Patches first, then tufts. It wraps around, touch grass forever
-const put = (x, y, c) => set(grass, mod(x, SIZE), mod(y, SIZE), c)
-for (let i = 0; i < 26; i++) {
-  const [px, py, r, c] = [random() * SIZE, random() * SIZE, 5 + random() * 11, GREENS[1 + Math.floor(random() * 2)]]
-  for (let y = -r; y < r; y++) for (let x = -r; x < r; x++) if (Math.hypot(x, y * 1.5) + random() * 4 < r) put(Math.round(px + x), Math.round(py + y), c)
+const TABLES = {
+  "solitaire/grass.webp": ["#2c7a35", "#2f8039", "#29732f", "#34883e"]
 }
-for (let i = 0; i < 230; i++) {
-  const [x, y] = [Math.floor(random() * SIZE), Math.floor(random() * SIZE)]
-  const c = GREENS[random() < 0.55 ? 3 : 2]
-  const tall = random() < 0.5
-  put(x, y, c); put(x, y - 1, c)
-  if (tall) put(x, y - 2, c)
-  put(x - 1, y - (tall ? 2 : 1), c)
-  if (random() < 0.6) put(x + 2, y, c), put(x + 2, y - 1, c), put(x + 3, y - 2, c)
+
+function meadow(colours) {
+  seed = 1995
+  const grass = image(SIZE, SIZE)
+  const BLADES = colours.map(hex)
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) set(grass, x, y, BLADES[0])
+  // Patches first, then tufts. It wraps around, touch grass forever
+  const put = (x, y, c) => set(grass, mod(x, SIZE), mod(y, SIZE), c)
+  for (let i = 0; i < 26; i++) {
+    const [px, py, r, c] = [random() * SIZE, random() * SIZE, 5 + random() * 11, BLADES[1 + Math.floor(random() * 2)]]
+    for (let y = -r; y < r; y++) for (let x = -r; x < r; x++) if (Math.hypot(x, y * 1.5) + random() * 4 < r) put(Math.round(px + x), Math.round(py + y), c)
+  }
+  for (let i = 0; i < 230; i++) {
+    const [x, y] = [Math.floor(random() * SIZE), Math.floor(random() * SIZE)]
+    const c = BLADES[random() < 0.55 ? 3 : 2]
+    const tall = random() < 0.5
+    put(x, y, c); put(x, y - 1, c)
+    if (tall) put(x, y - 2, c)
+    put(x - 1, y - (tall ? 2 : 1), c)
+    if (random() < 0.6) put(x + 2, y, c), put(x + 2, y - 1, c), put(x + 3, y - 2, c)
+  }
+  return grass
 }
-save(grass, "grass.webp")
+
+for (const [file, colours] of Object.entries(TABLES)) save(meadow(colours), file)

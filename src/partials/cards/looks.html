@@ -1,0 +1,31 @@
+<fieldset>
+  <legend data-i18n="cardColours"></legend>
+  <div class="with-tip">
+    <div class="choices">
+      <label><input type="radio" name="colours" value="classic"><span data-i18n="classic"></span></label>
+      <div class="choice">
+        <label><input type="radio" name="colours" value="standard"><span data-i18n="colourful"></span></label>
+        <button class="info" type="button" data-i18n-label="aboutCards" aria-describedby="cards-tip"></button>
+      </div>
+    </div>
+    <p id="cards-tip" class="tip" role="tooltip" data-i18n="cardsTip"></p>
+  </div>
+  <div id="preview" class="preview" aria-hidden="true"></div>
+</fieldset>
+<fieldset>
+  <legend data-i18n="numbers"></legend>
+  <div class="choices">
+    <label><input type="radio" name="numbers" value="auto"><span data-i18n="auto"></span></label>
+    <label><input type="radio" name="numbers" value="normal"><span data-i18n="normal"></span></label>
+    <label><input type="radio" name="numbers" value="large"><span data-i18n="large"></span></label>
+  </div>
+</fieldset>
+<fieldset>
+  <legend data-i18n="cardBack"></legend>
+  <div id="backs" class="backs"></div>
+</fieldset>
+<fieldset>
+  <legend data-i18n="language"></legend>
+  <div id="languages" class="choices languages"></div>
+</fieldset>
+<p id="stats" class="note"></p>

@@ -31,7 +31,7 @@ export default defineConfig({
   activeLinks: true,
   robots: true,
   cname: true,
-  rerender: ["games/solitaire/i18n.js", "games/squarepuzzle/i18n.js"],
+  rerender: ["games/shared/cards/i18n.js", "games/solitaire/i18n.js", "games/squarepuzzle/i18n.js"],
   transforms: [fillEnglish],
   after: [writeApps]
 })
