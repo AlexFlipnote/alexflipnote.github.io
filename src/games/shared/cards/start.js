@@ -17,10 +17,8 @@ function startTable(picked) {
   makeTable()
   measure()
 
-  const saved = load("game", null)
-  const restored = saved?.game?.piles?.flat().length === variant.cards
+  const restored = restore()
   if (restored) {
-    ({ game, undos, moves, seconds, firstDeck } = saved)
     useCards(game.piles.flat())
     $("time").textContent = clock(seconds)
     resize()

@@ -13,8 +13,83 @@ function store(key, value) {
   try { localStorage.setItem(`${variant.id}-${key}`, JSON.stringify(value)) } catch {}
 }
 
+// 300 whole boards is a lot to write on every move, so an undo is saved as what's different from the board after it.
+// Those never change, so each one is only worked out once
+const diffs = new WeakMap()
+
+const numbersIn = (state) => Object.keys(state).filter((key) => typeof state[key] === "number")
+const listsOf = (state) => [...state.piles, state.down, numbersIn(state).map((key) => state[key])]
+
+// For every list that changed: which one, how much of it stays, how much is new, and the new part.
+// One character each, starting after ! since that ends every undo. Cards are where they are on the board after,
+// their own numbers go too high for that
+function diffOf(before, after) {
+  const cards = after.piles.flat()
+  const now = listsOf(after)
+  let text = ""
+  listsOf(before).forEach((list, i) => {
+    let same = 0
+    while (same < list.length && list[same] === now[i][same]) same++
+    if (same === list.length && same === now[i].length) return
+    const added = list.slice(same).map((value) => (i < before.piles.length ? cards.indexOf(value) : value))
+    text += String.fromCharCode(...[i, same, added.length, ...added].map((n) => n + 35))
+  })
+  return `${text}!`
+}
+
+function boardBefore(after, diff) {
+  const cards = after.piles.flat()
+  const lists = listsOf(after)
+  const codes = Array.from(diff, (letter) => letter.charCodeAt(0) - 35)
+  while (codes.length) {
+    const [i, same, count] = codes.splice(0, 3)
+    const added = codes.splice(0, count).map((n) => (i < after.piles.length ? cards[n] : n))
+    lists[i] = [...lists[i].slice(0, same), ...added]
+  }
+  const numbers = lists.pop()
+  const before = { ...after, down: [...lists.pop()], piles: lists.map((list) => [...list]) }
+  numbersIn(after).forEach((key, i) => { before[key] = numbers[i] })
+  return before
+}
+
 function save() {
-  store("game", isWon(game) || gameOver ? null : { game, undos, moves, seconds, firstDeck })
+  if (isWon(game) || gameOver) return store("game", null)
+  const history = undos.map((board, i) => {
+    let diff = diffs.get(board)
+    if (diff === undefined) diffs.set(board, diff = diffOf(board, undos[i + 1] ?? game))
+    return diff
+  }).join("")
+  // An old version might still open this one, and it wants a list
+  store("game", { game, undos: [], history, moves, seconds, firstDeck })
+}
+
+function isBoard({ piles, down }) {
+  const list = piles.flat()
+  return piles.length === last(COLUMNS) + 1 && down.length === COLUMNS.length
+    && list.length === variant.cards && new Set(list).size === variant.cards && list.every((card) => Number.isInteger(card) && card >= 0)
+    && down.every((count, i) => count >= 0 && count <= piles[COLUMNS[i]].length)
+}
+
+// False if there's nothing to go back to, or it's broken
+function restore() {
+  try {
+    const saved = load("game", null)
+    // Older saves have whole boards in undos
+    const boards = [...saved.undos, saved.game]
+    for (const diff of saved.history?.split("!").slice(0, -1).reverse() ?? []) {
+      const board = boardBefore(boards[0], diff)
+      diffs.set(board, `${diff}!`)
+      boards.unshift(board)
+    }
+    if (!boards.every(isBoard) || !(variant.level(saved.game) > 0) || !Number.isInteger(saved.moves) || !Number.isInteger(saved.seconds)) return false
+    if (saved.firstDeck && !isBoard(variant.deal(saved.firstDeck))) return false
+    game = boards.pop()
+    undos = boards;
+    ({ moves, seconds, firstDeck } = saved)
+    return true
+  } catch {
+    return false
+  }
 }
 
 const stats = {}
