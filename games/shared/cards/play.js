@@ -1,6 +1,4 @@
-// Moves, undo, the clock, hints and finding out you're stuck
 const UNDO_LIMIT = 300
-// Let the last card land before breaking the news
 const STUCK_WAIT_MS = 700
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms))
@@ -13,16 +11,14 @@ function store(key, value) {
   try { localStorage.setItem(`${variant.id}-${key}`, JSON.stringify(value)) } catch {}
 }
 
-// 300 whole boards is a lot to write on every move, so an undo is saved as what's different from the board after it.
-// Those never change, so each one is only worked out once
+// 300 whole boards is a lot to write on every move, so an undo is saved as what's different from the board after it
 const diffs = new WeakMap()
 
 const numbersIn = (state) => Object.keys(state).filter((key) => typeof state[key] === "number")
 const listsOf = (state) => [...state.piles, state.down, numbersIn(state).map((key) => state[key])]
 
-// For every list that changed: which one, how much of it stays, how much is new, and the new part.
-// One character each, starting after ! since that ends every undo. Cards are where they are on the board after,
-// their own numbers go too high for that
+// For every list that changed: which one, how much stays, how much is new, and the new part. One character each, ! ends it.
+// Cards are saved as where they are on the board after, their own numbers go too high
 function diffOf(before, after) {
   const cards = after.piles.flat()
   const now = listsOf(after)
@@ -52,7 +48,14 @@ function boardBefore(after, diff) {
   return before
 }
 
+// Another tab played on, so don't save our old game over it when we close
+let savedElsewhere = false
+addEventListener("storage", (e) => {
+  if (e.key === `${variant.id}-game`) savedElsewhere = true
+})
+
 function save() {
+  savedElsewhere = false
   if (isWon(game) || gameOver) return store("game", null)
   const history = undos.map((board, i) => {
     let diff = diffs.get(board)
@@ -74,7 +77,6 @@ function isBoard({ piles, down }) {
 function restore() {
   try {
     const saved = load("game", null)
-    // Older saves have whole boards in undos
     const boards = [...saved.undos, saved.game]
     for (const diff of saved.history?.split("!").slice(0, -1).reverse() ?? []) {
       const board = boardBefore(boards[0], diff)
@@ -99,8 +101,6 @@ function statsFor(level) {
   Object.assign(stats, load("stats", {}))
   return (stats[level] ??= { played: 0, won: 0, best: null })
 }
-
-// Playing
 
 // Anything in here is one undo
 function step(change, delay) {
@@ -211,18 +211,13 @@ setInterval(() => {
   $("time").textContent = clock(seconds)
 }, 1000)
 
-// Words
-
 const pileName = (pile) => (pile >= COLUMNS[0] ? t("column", { n: pile - COLUMNS[0] + 1 }) : t(pile === STOCK ? "deck" : pile === variant.waste ? "drawn" : "theTop"))
 
 function say(text) { $("live").textContent = sentence(text) }
 
-// Stuck
-
 let looking = false
 let lookAgain = false
 let toldAt = 0
-// Only nag once
 let toldStuck = false
 let undone = false
 // Leave now and you come back to a new game
@@ -256,10 +251,9 @@ async function lookIfStuck(after = STUCK_WAIT_MS) {
 async function look() {
   if (isWon(game) || isDialogOpen()) return
   const playing = game
-  // Moves change the same game, only undo and new games swap it out. So if this board is stuck, the ones after it are too
+  // Only undo and new games swap out the game, so if this board is stuck, the ones after it are too
   const current = () => game === playing
   const stuck = await variant.isStuck(copy(game), current)
-  // Don't pop up while they're holding a card
   while (stuck && current() && (press || busy)) await wait(50)
   if (!current()) return
   // Undefined is a maybe, so that doesn't mean you're saved
@@ -292,7 +286,6 @@ async function hint() {
   let found = plan.get(planKey(game))
   if (!found) {
     found = lastResort(game)
-    // Tell them again if it really is over
     if (toldStuck || !found) {
       toldStuck = false
       lookIfStuck(0)

@@ -1,5 +1,4 @@
-// Everything you see on the table. The game itself is in rules.js, and script.js hands over a variant with whatever
-// it does differently, see start.js for what goes in there
+// Everything you see on the table. What goes in a variant is in start.js
 const SHEETS = "/games/shared/cards/"
 // Art pixels, the sheets are twice this
 const ART = { w: 71, h: 95 }
@@ -29,11 +28,8 @@ let cursor = null
 let busy = false
 let layout
 
-// Cards
-
 const slots = []
 const pool = []
-// Same ones as in the pool, but by card
 let cards = []
 
 function makeTable() {
@@ -83,8 +79,6 @@ function paintSlot(pile) {
   slots[pile].style.backgroundPosition = backPosition(turn ? TURN_CELL : SLOT_CELL)
 }
 
-// Layout
-
 // Whole pixels if it's close enough, blurry pixel art makes me sad
 function cardSize(widest) {
   const ratio = devicePixelRatio || 1
@@ -111,7 +105,6 @@ function measure() {
   const left = (W - w * across - gap * (across - 1)) / 2
   const top = side ? 8 : Math.min(18, h * 0.12)
   const ratio = devicePixelRatio || 1
-  // Whole screen pixels, or it goes blurry. Again
   const snap = (v) => Math.round(v * ratio) / ratio
   const col = (i) => snap(left + i * (w + gap))
   const row = (i) => snap(top + i * (h + Math.max(4, gap * 0.8)))
@@ -170,7 +163,6 @@ function flip(c, down, delay = 0) {
   }, () => {})
 }
 
-// Already launched by the win animation
 const flown = new Set()
 
 // Fully covered, so don't bother drawing it. Not while things on top are still moving
@@ -185,6 +177,7 @@ function isBuried(pile, index) {
 }
 
 function render(delay = variant.delay ?? (() => 0)) {
+  press = null
   const now = performance.now()
   game.piles.forEach((list, pile) => {
     if (pile !== variant.waste) paintSlot(pile)
@@ -243,7 +236,9 @@ function drawRings() {
   board.querySelectorAll(".ring").forEach((el) => el.classList.remove("ring", "hinted"))
   if (selected) for (const card of game.piles[selected.pile].slice(selected.index)) cards[card].el.classList.add("ring")
   if (cursor) {
-    cursor.index = Math.min(cursor.index, game.piles[cursor.pile].length - 1)
+    // Only columns have more than the front card to pick, and nothing face down
+    const top = game.piles[cursor.pile].length - 1
+    cursor.index = cursor.pile < COLUMNS[0] ? top : Math.min(Math.max(cursor.index, game.down[cursor.pile - COLUMNS[0]]), top)
     elementAt(cursor.pile, cursor.index).classList.add("ring")
   }
 }
@@ -252,8 +247,9 @@ let blinking = 0
 
 function blink(els) {
   selected = null
-  cursor = null
   drawRings()
+  // Hide the cursor for a bit, but don't lose it
+  board.querySelectorAll(".ring").forEach((el) => el.classList.remove("ring"))
   void board.offsetWidth
   els.forEach((el) => el.classList.add("ring", "hinted"))
   clearTimeout(blinking)

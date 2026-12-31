@@ -34,14 +34,13 @@ function startTable(picked) {
   new ResizeObserver(() => {
     if (board.clientWidth !== layout.W || board.clientHeight !== layout.H) resize()
   }).observe(board)
-  addEventListener("pagehide", save)
+  addEventListener("pagehide", () => { if (!savedElsewhere) save() })
   // The back button can bring the whole page back as it was, game over and all
   addEventListener("pageshow", (e) => {
     if (!e.persisted || !gameOver) return
     closeDialogs()
     start()
   })
-  // Localhost only, nice try
   if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) window.debug = variant.debug
 }
 
