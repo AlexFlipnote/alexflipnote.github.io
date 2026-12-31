@@ -34,7 +34,7 @@ function startTable(picked) {
   new ResizeObserver(() => {
     if (board.clientWidth !== layout.W || board.clientHeight !== layout.H) resize()
   }).observe(board)
-  addEventListener("pagehide", save)
+  addEventListener("pagehide", () => { if (!savedElsewhere) save() })
   // The back button can bring the whole page back as it was, game over and all
   addEventListener("pageshow", (e) => {
     if (!e.persisted || !gameOver) return

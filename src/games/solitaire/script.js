@@ -26,6 +26,8 @@ async function sendAll(withStock = false) {
     if (up) step(() => move(game, ...up))
     else if (!withStock || !step(() => drawCards(game))) break
     await wait(reduced.matches ? 0 : FINISH_STEP_MS)
+    // Paused, or about to start over
+    while (isDialogOpen()) await wait(50)
   }
   if (game !== playing) return
   busy = false

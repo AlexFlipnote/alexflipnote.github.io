@@ -185,6 +185,8 @@ function isBuried(pile, index) {
 }
 
 function render(delay = variant.delay ?? (() => 0)) {
+  // Everything goes back to its pile, so whatever they were holding isn't in their hand anymore
+  press = null
   const now = performance.now()
   game.piles.forEach((list, pile) => {
     if (pile !== variant.waste) paintSlot(pile)
@@ -243,7 +245,9 @@ function drawRings() {
   board.querySelectorAll(".ring").forEach((el) => el.classList.remove("ring", "hinted"))
   if (selected) for (const card of game.piles[selected.pile].slice(selected.index)) cards[card].el.classList.add("ring")
   if (cursor) {
-    cursor.index = Math.min(cursor.index, game.piles[cursor.pile].length - 1)
+    // Only columns have more than the front card to pick, and nothing face down
+    const top = game.piles[cursor.pile].length - 1
+    cursor.index = cursor.pile < COLUMNS[0] ? top : Math.min(Math.max(cursor.index, game.down[cursor.pile - COLUMNS[0]]), top)
     elementAt(cursor.pile, cursor.index).classList.add("ring")
   }
 }
@@ -252,8 +256,9 @@ let blinking = 0
 
 function blink(els) {
   selected = null
-  cursor = null
   drawRings()
+  // Hide the cursor for a bit, but don't lose it, or keyboard players start over at the first column
+  board.querySelectorAll(".ring").forEach((el) => el.classList.remove("ring"))
   void board.offsetWidth
   els.forEach((el) => el.classList.add("ring", "hinted"))
   clearTimeout(blinking)

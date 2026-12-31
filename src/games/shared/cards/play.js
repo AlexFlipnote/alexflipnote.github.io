@@ -52,7 +52,14 @@ function boardBefore(after, diff) {
   return before
 }
 
+// Another tab played on since we last saved, so don't put our old game over it when we close
+let savedElsewhere = false
+addEventListener("storage", (e) => {
+  if (e.key === `${variant.id}-game`) savedElsewhere = true
+})
+
 function save() {
+  savedElsewhere = false
   if (isWon(game) || gameOver) return store("game", null)
   const history = undos.map((board, i) => {
     let diff = diffs.get(board)
