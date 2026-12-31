@@ -1,4 +1,3 @@
-// The game adds its own to these
 const DEFAULTS = { colours: "classic", numbers: "auto", back: 0 }
 const options = {}
 const form = $("options")

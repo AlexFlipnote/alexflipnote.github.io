@@ -77,7 +77,6 @@ function canFinish(state) {
 // Hint as [from, index, to], or "draw"
 function findHint(state) {
   const columnMove = (from, index) => COLUMNS.find((to) => canMove(state, from, index, to))
-  // Aces and twos have no business in the columns
   const up = nextUp(state)
   if (up && rankOf(state.piles[up[0]][up[1]]) < 2) return up
 
@@ -138,10 +137,10 @@ function lastResort(state) {
   }
 }
 
-// Cards as text, one character each. Way above the counts, so the two can't be mixed up
+// One character each, way above the counts so they can't be mixed up
 const textOf = (cards) => String.fromCharCode(...cards.map((card) => card + 100))
 
-// Moves only touch a column or two, so each one carries its own bit of the key instead of making it all over again
+// Moves only touch a column or two, so each one keeps its own bit of the key
 const columnOf = (down, up) => ({ down, up, key: String.fromCharCode(down.length) + textOf(up) })
 
 // The board as the searches want it. Waste and stock are one long line, turned over up to at
@@ -353,7 +352,6 @@ function* searchBack(boards, limit, tried = new Set()) {
   for (let i = boards.length - 1; i >= 0 && maybes.length < 5; i--) {
     const winnable = yield* searchWin(boards[i], limit)
     if (winnable) return i
-    // Lost here means everything after it was lost too
     if (winnable === false) maybes = []
     else if (!tried.has(boardKey(boardOf(boards[i]), boards[i].draw))) maybes.push(i)
   }

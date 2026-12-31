@@ -1,8 +1,6 @@
 const DOUBLE_TAP_MS = 350
 const DRAG_START = 6
 
-// Mouse and touch
-
 let press = null
 let lastTap = { card: null, time: 0 }
 
@@ -37,7 +35,7 @@ board.addEventListener("pointerdown", (e) => {
   const c = pool.find((c) => c.el === el)
   const pile = c ? c.pile : Number(el.dataset.pile)
   const index = c ? c.index : -1
-  // Two thumbs on the deck, don't lose the first one just because the second came down
+  // Two thumbs on the deck, so count the first one too
   if (press) drawStock()
   press = { id: e.pointerId, x: e.clientX, y: e.clientY, pile, index, card: c?.card ?? null, held: null }
   board.setPointerCapture(e.pointerId)
@@ -63,17 +61,15 @@ board.addEventListener("pointermove", (e) => {
   for (const { c, x, y } of press.held) put(c, x + dx, y + dy)
 })
 
-// Whichever pile you're covering the most
 function dropTarget({ pile, index, held }) {
   const { w, h, at } = layout
   const { x, y } = held[0].c
-  // Barely moved, so they changed their mind. The next column is only a few pixels away on phones
+  // Barely moved, so they changed their mind
   if (Math.hypot(x - held[0].x, y - held[0].y) < w / 4) return
   let best = { area: 0 }
   for (const to of [...FOUNDATIONS, ...COLUMNS]) {
     if (!canMove(game, pile, index, to)) continue
     const spot = last(places(to)) ?? at[to]
-    // Anywhere on a long column is fine, not just the last card
     const off = Math.max(at[to][1] - y, y - spot[1], 0)
     const area = Math.max(0, w - Math.abs(x - spot[0])) * Math.max(0, h * 1.3 - off)
     if (area > best.area) best = { area, to }
@@ -102,8 +98,6 @@ board.addEventListener("contextmenu", (e) => {
   if (e.pointerType !== "touch" && !press) variant.rightClick?.()
 })
 
-// Keyboard
-
 function moveCursor(key) {
   const row = variant.topRow
   const top = (pile) => game.piles[pile].length - 1
@@ -129,7 +123,6 @@ function moveCursor(key) {
   }
 }
 
-// Games can add their own
 const KEYS = {
   d: drawStock,
   " ": drawStock,
@@ -174,8 +167,6 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault()
 })
 
-// Buttons and dialogs
-
 // Or Space after clicking Undo undoes again, instead of drawing
 document.querySelector(".bar").addEventListener("mousedown", (e) => e.preventDefault())
 $("new").addEventListener("click", askNew)
@@ -211,7 +202,6 @@ $("pause-dialog").addEventListener("keydown", (e) => {
 $("help").addEventListener("click", () => {
   showExamples()
   $("help-dialog").showModal()
-  // It remembers where you scrolled to last time
   $("help-dialog").querySelector(".dialog-body").scrollTop = 0
 })
 $("settings").addEventListener("click", () => {

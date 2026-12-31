@@ -26,7 +26,6 @@ async function sendAll(withStock = false) {
     if (up) step(() => move(game, ...up))
     else if (!withStock || !step(() => drawCards(game))) break
     await wait(reduced.matches ? 0 : FINISH_STEP_MS)
-    // Paused, or about to start over
     while (isDialogOpen()) await wait(50)
   }
   if (game !== playing) return
@@ -41,8 +40,6 @@ function showFinish() {
   $("finish").hidden = busy || !canFinish(game)
   $("hint").hidden = !$("finish").hidden
 }
-
-// Stuck
 
 async function isStuck(board, playing) {
   const { early } = options
@@ -62,10 +59,8 @@ function tellStuck() {
   $("stuck-score").hidden = options.early
 }
 
-// Boards we already sent them back to
 const wentBackTo = new Set()
 
-// Undo until it can be won again
 async function goBack() {
   const playing = game
   busy = true
@@ -93,7 +88,6 @@ let findingSpare = false
 async function findSpare() {
   if (spareDeck || findingSpare) return
   findingSpare = true
-  // Let the cards land first
   await wait(1000)
   spareDeck = await inBites(searchDeck())
   findingSpare = false
@@ -106,8 +100,6 @@ function newDeck() {
   for (const search = searchDeck(); !deck;) deck = search.next().value
   return deck
 }
-
-// Layout
 
 function arrange({ side, col, row }) {
   const at = []
@@ -192,7 +184,6 @@ startTable({
 
   drawStock: drawFromDeck,
   bestPlace,
-  // Like on Windows
   rightClick: () => sendAll(),
   rendered: showFinish,
   started() {

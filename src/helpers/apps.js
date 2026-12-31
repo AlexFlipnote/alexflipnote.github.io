@@ -71,8 +71,7 @@ export default function writeApps({ site }) {
     fs.writeFileSync(path.join(folder, "sw.js"), `${constants}\n${worker}`)
   }
 
-  // The Solitaire people already have looks for the cards in the old folder, and shows nothing if they are gone.
-  // Can go once everyone has a newer one
+  // The Solitaire people already have looks for the cards in the old folder. Can go once everyone has a newer one
   const cards = path.join(site.out, "games/shared/cards")
   for (const file of fs.readdirSync(cards).filter((name) => name.endsWith(".webp"))) fs.copyFileSync(path.join(cards, file), path.join(site.out, "games/solitaire", file))
 }
